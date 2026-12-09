@@ -341,6 +341,7 @@ struct SymSaveData: Codable, Equatable {
     var highestSpireFloor: Int = 0
     var totalPlaySeconds: Int = 0
     var unlockedTrueDawn: Bool = false
+    var completedActionOnboarding: Bool = false
     var lastStageId: String = "c1_s1"
 
     init() {}
@@ -362,6 +363,7 @@ struct SymSaveData: Codable, Equatable {
         highestSpireFloor = try c.decodeIfPresent(Int.self, forKey: .highestSpireFloor) ?? 0
         totalPlaySeconds = try c.decodeIfPresent(Int.self, forKey: .totalPlaySeconds) ?? 0
         unlockedTrueDawn = try c.decodeIfPresent(Bool.self, forKey: .unlockedTrueDawn) ?? false
+        completedActionOnboarding = try c.decodeIfPresent(Bool.self, forKey: .completedActionOnboarding) ?? false
         lastStageId = try c.decodeIfPresent(String.self, forKey: .lastStageId) ?? "c1_s1"
         sanitize()
     }

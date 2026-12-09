@@ -10,29 +10,29 @@ HEROES = [
   {
     id: "otto", name: "奥托", enName: "Otto", title: "百夜守灯人",
     colorHex: "2F5AA8", accentHex: "FFD77A", hp: 58, atk: 11, def: 7, spd: 6,
-    fieldVerb: "灯珠照影",
-    fieldDesc: "开关琥珀灯珠：自动融化2格内寒影冰障(I)，交互点亮相邻音灯(L)。",
+    fieldVerb: "琥珀震波",
+    fieldDesc: "周身暖光圈走近自动融化寒霜冰门并点亮引航音灯；冲刺释放琥珀照影震波消散弹幕并赋予暖光护盾。",
     bio: "守了灯塔城一百个长夜的独眼蓝陶大人。眼袋很重，总想睡十五分钟，却从未让最后一盏灯熄灭。"
   },
   {
     id: "moss", name: "莫斯", enName: "Moss", title: "摸石生芽的小孩",
     colorHex: "55704A", accentHex: "8CCBA5", hp: 52, atk: 12, def: 6, spd: 9,
-    fieldVerb: "推碑生藤",
-    fieldDesc: "推动沉重的陶碑巨石(B)压住踏板(P)，并在相邻藤渊(G)催生薄荷藤桥(V)，摸读古谱石碑。",
+    fieldVerb: "苔石翻滚",
+    fieldDesc: "走近断涧自动催生薄荷藤桥，推动共鸣石球滚入机关底座；冲刺化作苔石旋风撞碎晶簇并震晕敌人。",
     bio: "头顶两对锯齿薄荷叶的圆润苔石小孩。见到什么都要摸一下，能听见石头里封存的旧日潮声。"
   },
   {
     id: "miemou", name: "咩与哞", enName: "Mie & Mou", title: "三石听潮双子",
     colorHex: "475569", accentHex: "FFB84D", hp: 62, atk: 10, def: 8, spd: 7,
-    fieldVerb: "唤潮碎晶",
-    fieldDesc: "哞呼吸切换三石潮位（潮尽0→半潮1→满潮2）改变礁径与浮筏；咩鸣角震碎2格内脆晶(C)并敲响音棱(K)。",
+    fieldVerb: "破浪鸣角",
+    fieldDesc: "走近沉水礁盘自动唤潮升起石径；冲刺奏响冷白瓷羊角声波，可将敌方弹幕与金色声波球三倍弹反回击。",
     bio: "冷白瓷云朵小羊「咩」与深靛板岩陶小牛「哞」。严守零腮红素瓷工艺，在潮汐涨落间替大海校音。"
   },
   {
     id: "mosto", name: "莫斯托", enName: "Mosto", title: "歪王冠窃火小魔王",
     colorHex: "633EBF", accentHex: "FFC45A", hp: 48, atk: 14, def: 5, spd: 11,
-    fieldVerb: "掠影窃火",
-    fieldDesc: "展开蝠翼飞渡深海(~)与裂隙(G/^)，从已亮音灯(*)抓取火种并送入远处的暗灯(L)。",
+    fieldVerb: "蝠翼瞬影",
+    fieldDesc: "蝠翼轻盈掠过黑水与深渊且拥有大范围拾音磁吸；冲刺无敌闪现穿过危险并发射三枚追踪紫焰火星。",
     bio: "自称统领长夜的紫陶小魔王，头顶歪戴三尖金冠。嘴上说要把火种全藏起来，其实只是怕它们冻着。"
   }
 ].freeze
@@ -41,51 +41,51 @@ SCALE_BUDDIES = [
   {
     degree: 1, id: "taono", solfege: "Do", name: "陶诺", enName: "Taono", role: "家",
     ceramicForm: "珊瑚红陶倒钟", bodyHex: "C85042", accentHex: "8F1D28", nightGlowHex: "FF7B88",
-    midi: 60, unlockChapter: 1, fieldSkill: "归家钟锚",
-    fieldDesc: "站在踏板(P)上安放共鸣陶钟持续压门；在别处再次鸣响可瞬移回归钟锚。",
-    combatSkill: "主音护钟", combatDesc: "奏响 Do 主音，展开陶钟护盾并恢复生命，填入和弦槽 [1 Do]。"
+    midi: 60, unlockChapter: 1, fieldSkill: "钟震护环",
+    fieldDesc: "环绕身侧每四拍敲响归家红陶钟，震退近身杂音怪并张开温暖护盾。",
+    combatSkill: "主音护钟", combatDesc: "环绕音轨自动释放红陶钟波震退周围敌人并凝聚护盾，参与构成归家主和弦。"
   },
   {
     degree: 2, id: "doko", solfege: "Re", name: "豆叩", enName: "Doko", role: "迈步",
     ceramicForm: "暖杏陶小木鱼", bodyHex: "C97836", accentHex: "8A420A", nightGlowHex: "FFB066",
-    midi: 62, unlockChapter: 2, fieldSkill: "迈步节拍",
-    fieldDesc: "敲击清脆木鱼节拍，驱动全图正拍齿轮桥(:)与逆拍齿轮桥(;)交替开合。",
-    combatSkill: "双拍连击", combatDesc: "奏响 Re 节拍，赋予迅捷连动并造成敲击伤害，填入和弦槽 [2 Re]。"
+    midi: 62, unlockChapter: 2, fieldSkill: "连珠木鱼",
+    fieldDesc: "环绕音轨高频敲出清脆双连音豆弹，在多个敌人之间连续弹射跳跃。",
+    combatSkill: "双拍连击", combatDesc: "自动向最近目标连射可在敌群间弹跳的暖杏音豆，校准错乱节拍。"
   },
   {
     degree: 3, id: "plokko", solfege: "Mi", name: "拍咯", enName: "Plokko", role: "晴雨",
     ceramicForm: "莓粉平衡不倒翁", bodyHex: "B85672", accentHex: "861942", nightGlowHex: "FF7AA9",
-    midi: 64, unlockChapter: 3, fieldSkill: "晴雨转调",
-    fieldDesc: "在大调（晴昼花桥+开启）与小调（雨夜镜桥-凝结）之间翻转世界与实时配乐调式。",
-    combatSkill: "明暗变奏", combatDesc: "切换大/小调共鸣场（大调增伤暖光，小调穿透回响），填入和弦槽 [3 Mi]。"
+    midi: 64, unlockChapter: 3, fieldSkill: "晴雨飞花",
+    fieldDesc: "随节拍交替洒出大调晴昼暖阳花瓣（回血灼烧）与小调雨夜穿透音针。",
+    combatSkill: "明暗变奏", combatDesc: "环绕发射扇形晴雨双调飞叶，兼顾群体破甲与生命温养。"
   },
   {
     degree: 4, id: "udo", solfege: "Fa", name: "呜嘟", enName: "Udo", role: "悬步",
     ceramicForm: "影青瓷小陶笛", bodyHex: "2F8F76", accentHex: "085E45", nightGlowHex: "45E6BB",
-    midi: 65, unlockChapter: 4, fieldSkill: "悬步浮空",
-    fieldDesc: "吹响影青陶笛赋予3步悬空浮力，使任何角色可踏过悬空碎砖(^)、裂隙与深水(~)。",
-    combatSkill: "挂留凝滞", combatDesc: "奏响 Fa 挂留音，延缓敌方行动并净化减益，填入和弦槽 [4 Fa]。"
+    midi: 65, unlockChapter: 4, fieldSkill: "悬风气旋",
+    fieldDesc: "吹出影青色浮空气旋缓慢牵引周围敌人，并令触碰气旋的敌方弹幕大幅减速。",
+    combatSkill: "挂留凝滞", combatDesc: "在音轨外圈生成减速凝滞风泡，迟滞突进首领并保护走位空间。"
   },
   {
     degree: 5, id: "corllo", solfege: "Sol", name: "壳咯", enName: "Corllo", role: "远望",
     ceramicForm: "宣瓷螺旋号角贝", bodyHex: "3B74A8", accentHex: "0F4C8A", nightGlowHex: "6BB9FF",
-    midi: 67, unlockChapter: 4, fieldSkill: "远望号角",
-    fieldDesc: "向十字四方发射贯穿螺旋声束，远程点亮同行/同列音棱(K)、震碎脆晶(C)并融化寒冰(I)。",
-    combatSkill: "属音破障", combatDesc: "吹响宏亮 Sol 螺旋号角，击碎敌方失律护甲，填入和弦槽 [5 Sol]。"
+    midi: 67, unlockChapter: 4, fieldSkill: "螺旋贯光",
+    fieldDesc: "吹出贯穿全场的宣瓷蓝光螺旋声束，击中水晶棱镜时还会分裂折射出十字激光网。",
+    combatSkill: "属音破障", combatDesc: "周期性发射超远距贯穿螺旋音束，瞬间击碎首领护甲与场内晶簇。"
   },
   {
     degree: 6, id: "bomo", solfege: "La", name: "钵莫", enName: "Bomo", role: "怀旧",
     ceramicForm: "鸢尾紫陶小手碟", bodyHex: "7A5EC2", accentHex: "3F2299", nightGlowHex: "BCA3FF",
-    midi: 69, unlockChapter: 5, fieldSkill: "怀旧回响",
-    fieldDesc: "在脚下踏板(P)留下一尊鸢尾紫记忆残影，与陶诺钟锚配合可同时压住多重机关。",
-    combatSkill: "往昔回声", combatDesc: "奏响抒情 La 手碟泛音，重放回响伤害并回复灵光，填入和弦槽 [6 La]。"
+    midi: 69, unlockChapter: 5, fieldSkill: "紫雾余音",
+    fieldDesc: "在你走过的脚印上留下鸢尾紫手碟泛音阵，延迟绽放范围共鸣并激活双联音坛。",
+    combatSkill: "往昔回声", combatDesc: "沿移动轨迹铺设延时爆炸的紫陶泛音涟漪，风筝追兵事半功倍。"
   },
   {
     degree: 7, id: "tinki", solfege: "Ti", name: "叮尖", enName: "Tinki", role: "踮脚",
     ceramicForm: "暖阳金踮脚小陀螺", bodyHex: "C68824", accentHex: "7A4E00", nightGlowHex: "FFDF5E",
-    midi: 71, unlockChapter: 6, fieldSkill: "导音牵引",
-    fieldDesc: "释放 7→1 导音引力，将十字方向直线上的陶碑巨石(B)向自己拉近1格，或瞬移至陶诺钟锚。",
-    combatSkill: "八度导引", combatDesc: "奏响高张力 Ti 导音，大幅提升暴击并预备八度终结技，填入和弦槽 [7 Ti]。"
+    midi: 71, unlockChapter: 6, fieldSkill: "金陀飞刃",
+    fieldDesc: "化作高速旋转的黄金回旋陀螺飞向血量最高的强敌，切割护盾后自动飞回音轨。",
+    combatSkill: "八度导引", combatDesc: "自动追踪强敌与首领弱点高速旋切，大幅提升全队暴击与和弦充能。"
   }
 ].freeze
 
@@ -309,7 +309,7 @@ STAGES = [
     id: "c1_s1", chapter: 1, index: 1, kind: "story", name: "海带茶与熄灭的栈桥",
     heroes: %w[otto], buddies: [], initTide: 1, initMinor: false, initBulb: true, goal: "all_lit",
     stele: "stele_01", chestRelic: "kelp_tea", foeEncounter: [], bossId: nil,
-    talk: [{ who: "otto", text: "栈桥结了寒影冰障(I)。靠近两格内用灯珠融开它，点亮栈桥音灯(L)再走向拱门(E)吧。" }],
+    talk: [{ who: "otto", text: "按住屏幕任意位置滑动就能提灯行走。走近熄灭的引航灯，暖光会自动把它重新点亮。" }],
     map: [
       "########",
       "#@..I..#",
@@ -322,7 +322,7 @@ STAGES = [
     id: "c1_s2", chapter: 1, index: 2, kind: "story", name: "青苔石阶的来客",
     heroes: %w[otto moss], buddies: [], initTide: 1, initMinor: false, initBulb: true, goal: "all_lit",
     stele: "stele_02", chestRelic: nil, foeEncounter: [], bossId: nil,
-    talk: [{ who: "moss", text: "切换到莫斯：把陶碑(B)推上踏板(P)开门，站在藤渊(G)旁点行动就能长出薄荷藤桥！" }],
+    talk: [{ who: "moss", text: "点左下角切换我上场！我走近断涧会自动长出薄荷藤桥，翻滚冲刺还能撞碎晶石和杂音怪！" }],
     map: [
       "#########",
       "#@.B.P..#",
@@ -335,7 +335,7 @@ STAGES = [
     id: "c1_s3", chapter: 1, index: 3, kind: "story", name: "第一枚红陶钟 · 陶诺",
     heroes: %w[otto moss], buddies: [1], initTide: 1, initMinor: false, initBulb: true, goal: "all_lit",
     stele: "stele_03", chestRelic: "amber_wick", foeEncounter: %w[static_mote static_mote], bossId: nil,
-    talk: [{ who: "taono", text: "没有石头压踏板？站在踏板(P)上轻点 [1 Do] 陶诺放下归家钟锚，石门就会一直敞开！" }],
+    talk: [{ who: "taono", text: "叮咚！我会一直绕着你们飞，有杂音怪靠近就交给我敲钟震飞它们，捡起掉落的星屑还能升级窑火赐福！" }],
     map: [
       "#########",
       "#@..P...#",
@@ -374,7 +374,7 @@ STAGES = [
     id: "c1_s6", chapter: 1, index: 6, kind: "boss", name: "雾号灯台 · 锈蚀巨像",
     heroes: %w[otto moss], buddies: [1], initTide: 1, initMinor: false, initBulb: true, goal: "all_lit",
     stele: "stele_04", chestRelic: nil, foeEncounter: [], bossId: "boss_ch1_foghorn",
-    talk: [{ who: "otto", text: "踏上石阶(S)登上雾号高台(H)，点亮南北双灯替这尊喊了一百夜的老家伙校音！" }],
+    talk: [{ who: "otto", text: "老雾号在浓雾里喊了一百夜……小心躲开地面预警的扇形音浪，点亮周围引航灯削弱它的霜甲！" }],
     map: [
       "###########",
       "#LSHHH.I.L#",
@@ -428,7 +428,7 @@ STAGES = [
     id: "c2_s1", chapter: 2, index: 1, kind: "story", name: "初识三石潮尺",
     heroes: %w[otto miemou], buddies: [1], initTide: 2, initMinor: false, initBulb: true, goal: "all_chimes",
     stele: "stele_05", chestRelic: nil, foeEncounter: [], bossId: nil,
-    talk: [{ who: "miemou", text: "切换到咩与哞：点行动让潮水退至潮尽(0)，踏过石径(2)并在两格内鸣角唤醒音棱(K)！" }],
+    talk: [{ who: "miemou", text: "（咩轻晃冷白瓷羊角，哞呼出平缓海息——走近沉水礁桥会自动唤潮托起石路，冲刺还能把敌人的声波弹反回去！）" }],
     map: [
       "########",
       "#@.1.2.#",
@@ -441,7 +441,7 @@ STAGES = [
     id: "c2_s2", chapter: 2, index: 2, kind: "story", name: "浮陶木筏与脆晶礁",
     heroes: %w[otto moss miemou], buddies: [1], initTide: 0, initMinor: false, initBulb: true, goal: "full_harmony",
     stele: "stele_06", chestRelic: "porcelain_bell", foeEncounter: %w[frost_husk static_mote], bossId: nil,
-    talk: [{ who: "moss", text: "潮尽(0)走上层石径点灯，涨到满潮(2)才能踏上下层浮陶木筏(=)！" }],
+    talk: [{ who: "moss", text: "海面上的脆晶礁石挡路啦！用翻滚冲刺或者音轨飞弹把它们全部震成星屑吧！" }],
     map: [
       "#########",
       "#@.2.C.L#",
@@ -454,7 +454,7 @@ STAGES = [
     id: "c2_s3", chapter: 2, index: 3, kind: "story", name: "木鱼豆叩的迈步桥",
     heroes: %w[otto moss miemou], buddies: [1, 2], initTide: 1, initMinor: false, initBulb: true, goal: "full_harmony",
     stele: "stele_07", chestRelic: nil, foeEncounter: %w[offbeat_moth offbeat_moth], bossId: nil,
-    talk: [{ who: "doko", text: "叩叩！点 [2 Re] 豆叩切换正拍桥(:)与逆拍桥(;)，把音灯与音棱一并唤醒！" }],
+    talk: [{ who: "doko", text: "叩叩！豆叩加入环绕星轨啦！我的连珠木鱼音豆会在乱拍夜蛾之间来回弹跳清场！" }],
     map: [
       "#########",
       "#@.:.;.L#",
@@ -467,7 +467,7 @@ STAGES = [
     id: "c2_s4", chapter: 2, index: 4, kind: "story", name: "涨落之间推陶碑",
     heroes: %w[otto moss miemou], buddies: [1, 2], initTide: 2, initMinor: false, initBulb: true, goal: "all_lit",
     stele: nil, chestRelic: "echo_dew", foeEncounter: [], bossId: nil,
-    talk: [{ who: "otto", text: "退潮露出礁阶(1)后，莫斯就能把陶碑推上踏板了。" }],
+    talk: [{ who: "otto", text: "借咩与哞的潮汐护环稳住石阶，把共鸣石球推入金色符文底座就能打开古闸门。" }],
     map: [
       "##########",
       "#@.1.B.P.#",
@@ -480,7 +480,7 @@ STAGES = [
     id: "c2_s5", chapter: 2, index: 5, kind: "story", name: "三潮水车回环道",
     heroes: %w[otto moss miemou], buddies: [1, 2], initTide: 0, initMinor: false, initBulb: true, goal: "full_harmony",
     stele: nil, chestRelic: nil, foeEncounter: %w[frost_husk offbeat_moth], bossId: nil,
-    talk: [{ who: "miemou", text: "潮尽(0)走礁径(2)，半潮(1)转水车闸桥(W)，满潮(2)渡浮陶木筏(=)——三潮合一！" }],
+    talk: [{ who: "miemou", text: "（潮汐水车随浪花加速旋转，顺着金色地面风标一路点亮引航灯与远望音棱吧！）" }],
     map: [
       "###########",
       "#@.2..C..L#",
@@ -548,7 +548,7 @@ STAGES = [
     id: "c3_s1", chapter: 3, index: 1, kind: "story", name: "歪王冠的窃火演习",
     heroes: %w[otto mosto], buddies: [1, 2], initTide: 1, initMinor: false, initBulb: false, goal: "all_lit",
     stele: "stele_09", chestRelic: nil, foeEncounter: [], bossId: nil,
-    talk: [{ who: "mosto", text: "奥托灯珠没油啦？换本魔王抓取入口音灯(*)的火种，飞过深水(~)点亮对岸的暗灯(L)——然后再让奥托点亮第一盏！" }],
+    talk: [{ who: "mosto", text: "桀桀！换本魔王上场！我的蝠翼可以直接掠过黑水深渊，冲刺还能瞬移并发射三枚追踪紫焰！" }],
     map: [
       "#########",
       "#@..~...#",
@@ -561,7 +561,7 @@ STAGES = [
     id: "c3_s2", chapter: 3, index: 2, kind: "story", name: "不倒翁拍咯与晴雨桥",
     heroes: %w[otto moss mosto], buddies: [1, 2, 3], initTide: 1, initMinor: false, initBulb: true, goal: "all_lit",
     stele: "stele_11", chestRelic: "crooked_gold_pin", foeEncounter: %w[mirror_fang offbeat_moth], bossId: nil,
-    talk: [{ who: "plokko", text: "大调开启晴昼花桥(+)，点 [3 Mi] 拍咯转入小调即可凝结雨夜镜桥(-)！" }],
+    talk: [{ who: "plokko", text: "拍咯入队！现在陶诺、豆叩、拍咯三音齐聚，攒满右下角和弦能量就能释放全屏『归家大三和弦』啦！" }],
     map: [
       "#########",
       "#@.+.-.L#",
@@ -665,7 +665,7 @@ STAGES = [
     id: "c4_s1", chapter: 4, index: 1, kind: "story", name: "影青陶笛的三步浮空",
     heroes: %w[otto moss], buddies: [1, 2, 3, 4], initTide: 1, initMinor: false, initBulb: true, goal: "all_lit",
     stele: "stele_13", chestRelic: nil, foeEncounter: [], bossId: nil,
-    talk: [{ who: "udo", text: "吹响 [4 Fa] 呜嘟陶笛获得3步悬空浮力，奥托也能轻盈踏过悬空碎砖(^)！" }],
+    talk: [{ who: "udo", text: "呜嘟加入星轨！我的影青风泡会把逼近的敌弹统统吹慢，给你留出从容走位的空隙！" }],
     map: [
       "#########",
       "#@.^^..L#",
@@ -678,7 +678,7 @@ STAGES = [
     id: "c4_s2", chapter: 4, index: 2, kind: "story", name: "回音棱镜与螺旋号角",
     heroes: %w[otto moss miemou], buddies: [1, 2, 3, 4, 5], initTide: 1, initMinor: false, initBulb: true, goal: "all_chimes",
     stele: "stele_14", chestRelic: "tidestone_seal", foeEncounter: %w[frost_husk echo_wraith], bossId: nil,
-    talk: [{ who: "corllo", text: "看到岩窟转角的回音棱镜(\\)了吗？吹响 [5 Sol] 壳咯，螺旋声束会折射九十度绕过石壁唤醒密室音棱(K)！" }],
+    talk: [{ who: "corllo", text: "壳咯就位！靠近场内的水晶回音棱镜，我的蓝色螺旋激光撞上棱镜会分裂成十字清屏光束！" }],
     map: [
       "###########",
       "#@..I....\\#",
@@ -729,7 +729,7 @@ STAGES = [
     id: "c4_s6", chapter: 4, index: 6, kind: "boss", name: "百管共鸣腔 · 空腔风琴岩灵",
     heroes: %w[otto moss miemou mosto], buddies: [1, 2, 3, 4, 5], initTide: 1, initMinor: false, initBulb: true, goal: "full_harmony",
     stele: nil, chestRelic: nil, foeEncounter: [], bossId: "boss_ch4_organ",
-    talk: [{ who: "corllo", text: "用豆叩 [2 Re] 转动节拍棱镜(M)，再借壳咯 [5 Sol] 将声束折进岩灵两侧共鸣腔！" }],
+    talk: [{ who: "corllo", text: "风琴岩灵会交叉喷射音管激光！看准地面预警线走位穿缝，借助场地水晶棱镜折射声束击破核心！" }],
     map: [
       "###########",
       "#K#....#..#",
@@ -897,7 +897,7 @@ STAGES = [
     id: "c6_s1", chapter: 6, index: 1, kind: "story", name: "叮尖的导音引力",
     heroes: %w[otto moss], buddies: [1, 7], initTide: 1, initMinor: false, initBulb: true, goal: "all_lit",
     stele: "stele_21", chestRelic: nil, foeEncounter: [], bossId: nil,
-    talk: [{ who: "tinki", text: "陶碑(B)贴着右墙推不出来？站在同行左边轻点 [7 Ti] 叮尖，导音引力会把它往左拉上踏板(P)！" }],
+    talk: [{ who: "tinki", text: "叮尖入轨！我会化作黄金回旋飞刃自动追击全场最强的敌人，七音全齐，准备奏响八度破晓吧！" }],
     map: [
       "#########",
       "#@..P..B#",

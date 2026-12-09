@@ -307,4 +307,98 @@ final class SymphonyTests: XCTestCase {
         let foeSummary = SymAccessibility.combatFoeSummary(c6.foes[0])
         XCTAssertTrue(foeSummary.contains("离心盾2层"))
     }
+
+    @MainActor
+    func testDirectionAOnboardingFlowAndAutoBeacon() {
+        guard let s1 = SymData.stage("c1_s1") else {
+            XCTFail("Missing c1_s1")
+            return
+        }
+        let freshSave = SymSaveData()
+        XCTAssertFalse(freshSave.completedActionOnboarding)
+
+        let engine = SymActionEngine(stageSpec: s1, save: freshSave, forceOnboarding: true)
+        XCTAssertEqual(engine.onboardingPhase, .dragToBeacon)
+        XCTAssertNotNil(engine.guidingWaypoint)
+
+        // Step 1: Drag thumb north toward beacon_1 -> Otto walks smoothly and auto-lights beacon_1 + melts frost_1!
+        engine.moveInput = CGPoint(x: 0, y: -1)
+        var step1Ticks = 0
+        while engine.onboardingPhase == .dragToBeacon && step1Ticks < 120 {
+            engine.tick(dt: 1.0 / 30.0)
+            step1Ticks += 1
+        }
+        XCTAssertEqual(engine.onboardingPhase, .wakeTaonoBuddy, "Lighting first beacon must advance onboarding to Step 2")
+
+        // Step 2: Keep walking north to touch shivering red bell [1 Do Taono] -> recruits orbital buddy!
+        var step2Ticks = 0
+        while engine.onboardingPhase == .wakeTaonoBuddy && step2Ticks < 120 {
+            engine.tick(dt: 1.0 / 30.0)
+            step2Ticks += 1
+        }
+        engine.moveInput = .zero
+        XCTAssertEqual(engine.buddyRanks[1], 1, "Touching Taono cradle must add 1 Do to orbital ring")
+        XCTAssertEqual(engine.onboardingPhase, .orbitalAndDash)
+
+        // Step 3: Draft first 3-choice Harmonic Boon -> charges Super-Chord to 100% and advances to Step 4!
+        engine.presentThreeBoons()
+        XCTAssertEqual(engine.pendingBoons.count, 3)
+        engine.selectBoon(engine.pendingBoons[0])
+        XCTAssertEqual(engine.onboardingPhase, .castChordAndPortal)
+        XCTAssertEqual(engine.chordEnergy, 100)
+    }
+
+    @MainActor
+    func testDirectionAOrbitalWeaponsDashParryAndBoonDrafting() {
+        guard let bossStage = SymData.stage("c4_s6") else {
+            XCTFail("Missing c4_s6")
+            return
+        }
+        var save = SymSaveData()
+        save.completedActionOnboarding = true
+        save.partyXP = 600
+
+        let engine = SymActionEngine(stageSpec: bossStage, save: save)
+        XCTAssertEqual(engine.buddyRanks.keys.sorted(), [1, 2, 3, 4, 5])
+
+        // Switch to Mie & Mou (index 2) and test Golden Orb 3x Dash-Parry reflection!
+        engine.switchHero(to: 2)
+        XCTAssertEqual(engine.activeHeroId, "miemou")
+
+        engine.bullets.append(SymActionBullet(
+            fromPlayer: false,
+            pos: CGPoint(x: engine.playerPos.x + 25, y: engine.playerPos.y - 25),
+            vel: CGPoint(x: -100, y: 100),
+            radius: 14,
+            damage: 20,
+            colorHex: 0xFFD77A,
+            ttl: 2.0,
+            parryableGold: true
+        ))
+        engine.triggerDashSkill()
+        XCTAssertTrue(engine.bullets.contains { $0.fromPlayer && $0.homing }, "Dash-parrying a golden orb must reflect it as a homing player bolt")
+
+        // Simulate 60 frames of 60Hz real-time orbital combat & Endless Spire wave survival
+        let spire = SymActionEngine(stageSpec: bossStage, save: save, endlessSpire: true)
+        spire.chordEnergy = 100
+        spire.triggerSuperChord()
+        for _ in 0..<60 { spire.tick(dt: 1.0 / 60.0) }
+        XCTAssertGreaterThanOrEqual(spire.spireWave, 1)
+    }
+
+    func testDirectionAZeroDeveloperCodeLettersInDialogue() {
+        let forbiddenTags = ["(I)", "(L)", "(E)", "(B)", "(P)", "(G)", "(W)", "(K)", "(C)", "(M)", "(^)", "(+)", "(-)", "(:)", "(;)"]
+        for stg in SymData.shared.stages {
+            for line in stg.talk {
+                for tag in forbiddenTags {
+                    XCTAssertFalse(line.text.contains(tag), "Stage \(stg.id) dialogue still contains raw code tag \(tag)")
+                }
+            }
+        }
+        for h in SymData.shared.heroes {
+            for tag in forbiddenTags {
+                XCTAssertFalse(h.fieldDesc.contains(tag), "Hero \(h.id) fieldDesc contains raw code tag \(tag)")
+            }
+        }
+    }
 }

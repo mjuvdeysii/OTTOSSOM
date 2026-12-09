@@ -4,9 +4,10 @@ import SwiftUI
 
 enum SymRoute: Equatable {
     case title
+    case tutorial
     case atlas(Int)
     case stage(String)
-    case haven(Int)        // 0 = 室内乐房, 1 = 窑变釉器坊, 2 = 古谱石碑录
+    case haven(Int)        // 0 = 室内乐房, 1 = 窑变釉器坊, 2 = 古谱石碑录, 3 = 群岛委托
     case spire
     case epilogue(Bool)    // true = 八度破晓真结局, false = 静夜安眠结局
 }
@@ -15,6 +16,7 @@ struct SymphonyRootView: View {
     @StateObject private var store = SymSaveStore.shared
     @State private var route: SymRoute = .title
     @State private var showSettings = false
+    @State private var showGuide = false
     let probe: String?
 
     init(probe: String? = nil) {
@@ -24,61 +26,93 @@ struct SymphonyRootView: View {
     var body: some View {
         ZStack {
             Color(0x070B16).ignoresSafeArea()
-
-            switch route {
-            case .title:
-                SymTitleScreen(
-                    store: store,
-                    onContinue: { route = .stage(store.data.lastStageId) },
-                    onOpenAtlas: { ch in route = .atlas(ch) },
-                    onOpenHaven: { tab in route = .haven(tab) },
-                    onOpenSpire: { route = .spire },
-                    onOpenSettings: { showSettings = true }
-                )
-            case .atlas(let chapterId):
-                SymAtlasScreen(
-                    store: store,
-                    initialChapter: chapterId,
-                    onBack: { route = .title },
-                    onSelectStage: { stgId in
-                        store.data.lastStageId = stgId
-                        route = .stage(stgId)
-                    },
-                    onOpenHaven: { tab in route = .haven(tab) }
-                )
-            case .stage(let stageId):
-                if let spec = SymData.stage(stageId) {
-                    SymStagePlayScreen(
-                        store: store,
-                        stageSpec: spec,
-                        autoBattleProbe: probe == "battle" || probe == "boss",
-                        onExitToAtlas: { route = .atlas(spec.chapter) },
-                        onNextStage: { nextId in
-                            store.data.lastStageId = nextId
-                            route = .stage(nextId)
-                        },
-                        onShowEpilogue: { trueDawn in
-                            route = .epilogue(trueDawn)
-                        }
-                    )
-                    .id(stageId)
-                } else {
-                    Text("未找到关卡 \(stageId)").foregroundStyle(.white)
-                }
-            case .haven(let tab):
-                SymHavenScreen(store: store, initialTab: tab, onBack: { route = .title })
-            case .spire:
-                SymSpireScreen(store: store, onBack: { route = .title })
-            case .epilogue(let trueDawn):
-                SymEpilogueScreen(trueDawn: trueDawn, onFinish: { route = .title })
-            }
+            activeRouteContent
         }
         .dynamicTypeSize(.small ... .accessibility2)
         .sheet(isPresented: $showSettings) {
             SymSettingsSheet(store: store)
         }
+        .sheet(isPresented: $showGuide) {
+            SymFieldGuideSheet()
+        }
         .onAppear {
             applyProbeIfNeeded()
+        }
+    }
+
+    @ViewBuilder
+    private var activeRouteContent: some View {
+        switch route {
+        case .title:
+            SymTitleScreen(
+                store: store,
+                onContinue: {
+                    if !store.data.completedActionOnboarding {
+                        store.data.lastStageId = "c1_s1"
+                        route = .tutorial
+                    } else {
+                        route = .stage(store.data.lastStageId)
+                    }
+                },
+                onReplayTutorial: {
+                    store.data.lastStageId = "c1_s1"
+                    route = .tutorial
+                },
+                onOpenGuide: { showGuide = true },
+                onOpenAtlas: { ch in route = .atlas(ch) },
+                onOpenHaven: { tab in route = .haven(tab) },
+                onOpenSpire: { route = .spire },
+                onOpenSettings: { showSettings = true }
+            )
+        case .tutorial:
+            if let spec = SymData.stage("c1_s1") {
+                SymActionStageScreen(
+                    store: store,
+                    stageSpec: spec,
+                    forceOnboarding: true,
+                    onExit: { route = .atlas(1) },
+                    onNextStage: { nextId in
+                        store.data.lastStageId = nextId
+                        route = .stage(nextId)
+                    },
+                    onShowEpilogue: { trueDawn in route = .epilogue(trueDawn) }
+                )
+                .id("tutorial_c1_s1")
+            }
+        case .atlas(let chapterId):
+            SymAtlasScreen(
+                store: store,
+                initialChapter: chapterId,
+                onBack: { route = .title },
+                onSelectStage: { stgId in
+                    store.data.lastStageId = stgId
+                    route = .stage(stgId)
+                },
+                onOpenHaven: { tab in route = .haven(tab) }
+            )
+        case .stage(let stageId):
+            if let spec = SymData.stage(stageId) {
+                SymActionStageScreen(
+                    store: store,
+                    stageSpec: spec,
+                    forceOnboarding: probe == nil && stageId == "c1_s1" && !store.data.completedActionOnboarding,
+                    onExit: { route = .atlas(spec.chapter) },
+                    onNextStage: { nextId in
+                        store.data.lastStageId = nextId
+                        route = .stage(nextId)
+                    },
+                    onShowEpilogue: { trueDawn in route = .epilogue(trueDawn) }
+                )
+                .id(stageId)
+            } else {
+                Text("未找到关卡 \(stageId)").foregroundStyle(.white)
+            }
+        case .haven(let tab):
+            SymHavenScreen(store: store, initialTab: tab, onBack: { route = .title })
+        case .spire:
+            SymSpireScreen(store: store, onBack: { route = .title })
+        case .epilogue(let trueDawn):
+            SymEpilogueScreen(trueDawn: trueDawn, onFinish: { route = .title })
         }
     }
 
@@ -116,6 +150,8 @@ struct SymphonyRootView: View {
 struct SymTitleScreen: View {
     @ObservedObject var store: SymSaveStore
     var onContinue: () -> Void
+    var onReplayTutorial: () -> Void = {}
+    var onOpenGuide: () -> Void = {}
     var onOpenAtlas: (Int) -> Void
     var onOpenHaven: (Int) -> Void
     var onOpenSpire: () -> Void
@@ -172,9 +208,30 @@ struct SymTitleScreen: View {
     }
 
     private var titleTopBar: some View {
-        HStack {
-            SymTidestoneBadge(tide: 1)
+        HStack(spacing: 8) {
+            Button(action: onReplayTutorial) {
+                Label("新手序章", systemImage: "hand.draw.fill")
+                    .font(.system(size: 12, weight: .bold, design: .rounded))
+                    .foregroundStyle(Color(0xFFD77A))
+                    .padding(.horizontal, 11)
+                    .padding(.vertical, 7)
+                    .background(Color(0x141E38, 0.9), in: Capsule())
+                    .overlay(Capsule().strokeBorder(Color(0xF2C062, 0.45), lineWidth: 1))
+            }
+            .buttonStyle(.plain)
+
+            Button(action: onOpenGuide) {
+                Label("玩法指南", systemImage: "book.pages.fill")
+                    .font(.system(size: 12, weight: .bold, design: .rounded))
+                    .foregroundStyle(Color(0xE2E8F0))
+                    .padding(.horizontal, 11)
+                    .padding(.vertical, 7)
+                    .background(Color.white.opacity(0.1), in: Capsule())
+            }
+            .buttonStyle(.plain)
+
             Spacer()
+
             Button(action: onOpenSettings) {
                 Image(systemName: "slider.horizontal.3")
                     .font(.subheadline.weight(.bold))
@@ -184,7 +241,7 @@ struct SymTitleScreen: View {
             }
             .accessibilityLabel("设置")
         }
-        .padding(.horizontal, 20)
+        .padding(.horizontal, 18)
         .padding(.top, 12)
     }
 
@@ -259,13 +316,15 @@ struct SymTitleScreen: View {
     }
 
     private var titleActionMenu: some View {
-        let clearedCount = store.data.clearedStages.count
-        let primaryTitle = clearedCount == 0 ? "启航 · 第一百夜" : "继续群岛调律"
+        let needsOnboarding = !store.data.completedActionOnboarding
+        let primaryTitle = needsOnboarding ? "启航 · 手把手新手序章" : "继续群岛即时远征"
         let curName = SymData.stage(store.data.lastStageId)?.name ?? "海带茶与熄灭的栈桥"
-        let subLine = "\(curName) · 队伍 Lv\(store.data.partyLevel) · ★ \(store.data.totalStars)/\(store.data.maxPossibleStars)"
+        let subLine = needsOnboarding
+            ? "60秒单指走位 · 唤醒环绕音符 · 三选一窑火构筑"
+            : "\(curName) · 队伍 Lv\(store.data.partyLevel) · ★ \(store.data.totalStars)/\(store.data.maxPossibleStars)"
         let spireSub = store.data.highestSpireFloor > 0
-            ? "最高净化至第 \(store.data.highestSpireFloor) 层"
-            : "全角色自由编队 · 挑战失律深渊"
+            ? "最高幸存至第 \(store.data.highestSpireFloor) 波潮涌"
+            : "全员出战 · 单指走位音律割草幸存试炼"
 
         return VStack(spacing: 10) {
             Button(action: onContinue) {
@@ -281,7 +340,7 @@ struct SymTitleScreen: View {
                             .foregroundStyle(.white)
                         Text(subLine)
                             .font(.caption)
-                            .foregroundStyle(Color(0x94A3B8))
+                            .foregroundStyle(Color(0xCBD5E1))
                             .lineLimit(1)
                     }
                     Spacer()
@@ -289,14 +348,14 @@ struct SymTitleScreen: View {
                 }
                 .padding(14)
                 .background(Color(0x131B33, 0.92), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Color(0xF2C062, 0.45), lineWidth: 1.4))
+                .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Color(0xF2C062, 0.55), lineWidth: 1.5))
             }
             .buttonStyle(.plain)
 
             HStack(spacing: 10) {
                 titleTileButton(
                     title: "七章群岛星图",
-                    sub: "63关主线与大师秘匣",
+                    sub: "单指动作探索与首领战",
                     icon: "map.fill",
                     tint: Color(0x6BB9FF)
                 ) {
@@ -306,7 +365,7 @@ struct SymTitleScreen: View {
 
                 titleTileButton(
                     title: "石候灯塔港",
-                    sub: "室内乐 · 釉器 · 石碑",
+                    sub: "室内乐 · 釉器 · 委托",
                     icon: "music.quarternote.3",
                     tint: Color(0xFF7B88)
                 ) {
@@ -315,7 +374,7 @@ struct SymTitleScreen: View {
             }
 
             titleTileButton(
-                title: "无尽回响塔 · 大师试炼",
+                title: "无尽回响幸存试炼",
                 sub: spireSub,
                 icon: "sparkles",
                 tint: Color(0xBCA3FF)
@@ -571,12 +630,12 @@ struct SymAtlasScreen: View {
                         }
                     }
                     HStack(spacing: 10) {
-                        Text("基准 \(stg.par) 步")
-                            .font(.caption2.monospacedDigit())
+                        Text(isBoss ? "弹幕机制首领战" : (isVault ? "高密肉鸽试炼场" : "实时探索 · 音轨构筑"))
+                            .font(.caption2)
                             .foregroundStyle(Color(0x94A3B8))
-                        if let best = store.data.bestSteps[stg.id] {
-                            Text("最佳 \(best) 步")
-                                .font(.caption2.monospacedDigit())
+                        if cleared {
+                            Text("已净化")
+                                .font(.caption2.bold())
                                 .foregroundStyle(Color(0x45E6BB))
                         }
                         if stg.stele != nil {
@@ -2209,108 +2268,69 @@ struct SymSpireScreen: View {
     var onBack: () -> Void
 
     @Environment(\.horizontalSizeClass) private var sizeClass
-    @State private var floor: Int = 1
-    @State private var combat: SymCombatState? = nil
+    @State private var inArena: Bool = false
 
     var body: some View {
-        ZStack {
-            if combat != nil {
-                SymCombatTheaterView(
-                    store: store,
-                    combat: Binding(
-                        get: { combat! },
-                        set: { next in
-                            combat = next
-                            checkSpireResult(next)
-                        }
-                    )
-                )
-            } else {
-                VStack(spacing: 18) {
-                    HStack {
-                        Button(action: onBack) {
-                            Label("返回标题", systemImage: "chevron.left")
-                                .font(.subheadline.bold())
-                                .foregroundStyle(.white)
-                                .padding(.horizontal, 12).padding(.vertical, 8)
-                                .background(Color.white.opacity(0.1), in: Capsule())
-                        }
-                        Spacer()
-                    }
-
-                    Spacer()
-
-                    Image(systemName: "sparkles")
-                        .font(.system(size: 46))
-                        .foregroundStyle(Color(0xBCA3FF))
-                    Text("无尽回响塔")
-                        .font(.system(size: 30, weight: .bold, design: .serif))
-                        .foregroundStyle(.white)
-                    Text("奥托、莫斯、咩与哞、莫斯托与七位音符伙伴全员出战，在层层递进的失律驻波中检验你的和弦构筑。")
-                        .font(.footnote)
-                        .foregroundStyle(Color(0x94A3B8))
-                        .multilineTextAlignment(.center)
-                        .padding(.horizontal, 24)
-
-                    Text("历史最高纪录：第 \(store.data.highestSpireFloor) 层 · 当前准备挑战：第 \(floor) 层")
-                        .font(.caption.bold())
-                        .foregroundStyle(Color(0xFFD77A))
-
-                    Button {
-                        launchSpireFloor(floor)
-                    } label: {
-                        Text("奏响第 \(floor) 层试炼")
-                            .font(.headline.bold())
-                            .foregroundStyle(.black)
-                            .padding(.horizontal, 28).padding(.vertical, 14)
-                            .background(Color(0xF2C062), in: Capsule())
-                    }
-                    .buttonStyle(.plain)
-
-                    Spacer()
-                }
-                .padding(16)
-                .frame(maxWidth: SymAdaptiveLayout.spireMaxWidth(sizeClass))
-            }
-        }
-    }
-
-    private func launchSpireFloor(_ fl: Int) {
-        let pool = ["static_mote", "frost_husk", "offbeat_moth", "mirror_fang", "echo_wraith", "gale_shard"]
-        let bossPool = ["boss_ch1_foghorn", "boss_ch2_kilnwhale", "boss_ch3_marionette", "boss_ch4_organ", "boss_ch5_conductor", "boss_ch6_spindle", "boss_ch7_silence"]
-        let foes: [String]
-        let isBossFloor = (fl % 5 == 0)
-        if isBossFloor {
-            let bossIdx = ((fl / 5) - 1) % bossPool.count
-            foes = [bossPool[bossIdx]]
-            SymAudio.shared.playScore(chapter: bossIdx + 1, isMinor: false, isBoss: true)
+        if inArena, let baseSpec = SymData.stage("c7_s6") ?? SymData.shared.stages.first {
+            SymActionStageScreen(
+                store: store,
+                stageSpec: baseSpec,
+                endlessSpire: true,
+                onExit: { inArena = false }
+            )
         } else {
-            foes = [pool[fl % pool.count], pool[(fl + 2) % pool.count]]
-            SymAudio.shared.playScore(chapter: ((fl - 1) % 7) + 1, isMinor: fl % 2 == 0, isBoss: false)
+            spireLobbyView
         }
-        combat = SymCombatEngine.start(
-            heroIds: ["otto", "moss", "miemou", "mosto"],
-            foeIds: foes,
-            buddies: [1, 2, 3, 4, 5, 6, 7],
-            save: store.data,
-            spireFloor: fl
-        )
     }
 
-    private func checkSpireResult(_ st: SymCombatState) {
-        switch st.outcome {
-        case .ongoing:
-            break
-        case .purified(let xp, let shards, _):
-            store.data.partyXP += xp
-            store.data.shards += shards
-            store.data.highestSpireFloor = max(store.data.highestSpireFloor, floor)
-            floor += 1
-            SymAudio.shared.playSuccess()
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { combat = nil }
-        case .exhausted:
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { combat = nil }
+    private var spireLobbyView: some View {
+        VStack(spacing: 18) {
+            HStack {
+                Button(action: onBack) {
+                    Label("返回标题", systemImage: "chevron.left")
+                        .font(.subheadline.bold())
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 8)
+                        .background(Color.white.opacity(0.1), in: Capsule())
+                }
+                Spacer()
+            }
+
+            Spacer()
+
+            Image(systemName: "sparkles")
+                .font(.system(size: 46))
+                .foregroundStyle(Color(0xBCA3FF))
+            Text("无尽回响幸存试炼")
+                .font(.system(size: 30, weight: .bold, design: .serif))
+                .foregroundStyle(.white)
+            Text("四位领队自由无缝切换，七只音高伙伴环绕飞旋！单指走位穿梭弹幕潮涌、碰撞水晶回音棱镜、无限叠加三选一窑火赐福。")
+                .font(.footnote)
+                .foregroundStyle(Color(0xCBD5E1))
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, 24)
+
+            Text("历史最高幸存纪录：第 \(store.data.highestSpireFloor) 波潮涌")
+                .font(.caption.bold())
+                .foregroundStyle(Color(0xFFD77A))
+
+            Button {
+                inArena = true
+            } label: {
+                Text("进入实时幸存竞技场")
+                    .font(.headline.bold())
+                    .foregroundStyle(.black)
+                    .padding(.horizontal, 28)
+                    .padding(.vertical, 14)
+                    .background(Color(0xF2C062), in: Capsule())
+            }
+            .buttonStyle(.plain)
+
+            Spacer()
         }
+        .padding(16)
+        .frame(maxWidth: SymAdaptiveLayout.spireMaxWidth(sizeClass))
     }
 }
 
