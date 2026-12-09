@@ -104,29 +104,34 @@ final class SymActionEngine: ObservableObject {
     }
 
     init(stageSpec: SymStageSpec, save: SymSaveData, forceOnboarding: Bool = false, endlessSpire: Bool = false) {
-        self.stageSpec = stageSpec
-        self.isEndlessSpire = endlessSpire
-
+        let computedSize: CGSize
+        let resolvedHeroes: [String]
         if endlessSpire {
-            self.worldSize = CGSize(width: 1180, height: 1180)
-            self.heroIds = ["otto", "moss", "miemou", "mosto"]
+            computedSize = CGSize(width: 1180, height: 1180)
+            resolvedHeroes = ["otto", "moss", "miemou", "mosto"]
         } else {
             let tall: CGFloat = (stageSpec.kind == "boss" || stageSpec.kind == "vault") ? 1900 : 1720
-            self.worldSize = CGSize(width: 960, height: tall)
-            self.heroIds = stageSpec.heroes.isEmpty ? ["otto"] : stageSpec.heroes
+            computedSize = CGSize(width: 960, height: tall)
+            resolvedHeroes = stageSpec.heroes.isEmpty ? ["otto"] : stageSpec.heroes
         }
 
-        let firstHero = self.heroIds.first ?? "otto"
+        let firstHero = resolvedHeroes.first ?? "otto"
         let heroStats = save.stats(for: firstHero)
         let scaledMaxHP = Double(heroStats.maxHP * 2 + 44)
+        let spawnPos = endlessSpire
+            ? CGPoint(x: 590, y: 590)
+            : CGPoint(x: 480, y: computedSize.height - 170)
+
+        self.stageSpec = stageSpec
+        self.isEndlessSpire = endlessSpire
+        self.worldSize = computedSize
+        self.heroIds = resolvedHeroes
         self.hp = scaledMaxHP
         self.maxHP = scaledMaxHP
         self.baseAtk = Double(heroStats.atk) + 7.0
+        self.playerPos = spawnPos
         self.isMinorMode = stageSpec.initMinor
         self.tideLevel = stageSpec.initTide
-        self.playerPos = endlessSpire
-            ? CGPoint(x: 590, y: 590)
-            : CGPoint(x: 480, y: self.worldSize.height - 170)
 
         let runTutorial = !endlessSpire && (forceOnboarding || (stageSpec.id == "c1_s1" && !save.completedActionOnboarding))
         if runTutorial {
