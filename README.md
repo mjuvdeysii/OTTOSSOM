@@ -1,10 +1,30 @@
-# 长夜 · OTTOSSOM
+# 灯台索魔 · 失律群岛 (`OTTOSSOM` v2.0)
 
-Moss、Otto、Mosto 的 iOS 游戏：太阳一百天没有升起，三个角色各走一章，第四章汇合。俯视角格子冒险解谜，原生 SwiftUI，没有网页。
+集合 **Moss（莫斯）**、**Otto（奥托）**、**Mosto（莫斯托）**、**Mie & Mou（咩与哞）** 与 **声波山谷七位音高窑陶伙伴（陶诺 Do · 豆叩 Re · 拍咯 Mi · 呜嘟 Fa · 壳咯 Sol · 钵莫 La · 叮尖 Ti）** 全 12 位官方 IP 角色的原生 iOS 箱庭解谜与光潮和弦冒险史诗（100% Native Swift / SwiftUI Canvas / AVAudioEngine / Core Haptics，零第三方依赖，零联网收集）。
 
-- 四章 21 个房间：守灯人（Otto · 照）、摸（Moss · 摸与推石）、影子大盗（Mosto · 抓光、飞过水）、让太阳睡一觉（三人轮换）
-- 规则：`Game/Engine/Rules.swift`；参考实现 `Tools/rooms/core.js`（房间设计与校验用，两者逐条一致）
-- 房间：`Tools/rooms/rooms.src.json` → `node Tools/rooms/build.js` → `Game/Resources/rooms.json`（带最短解）
-- 剧情：`Game/Resources/story.json`
-- 验证：CI 先用参考规则重解全部房间（`Tools/rooms/check.js`），再由 Swift 测试回放每个参考解、独立求解较小的房间，最短步数与搜索状态数必须一致
-- 构建：推送到 main 后构建、测试、给每个房间截图并上传 TestFlight；`dev/**` 分支只构建与测试。报告在 `ci-logs-<分支>` 分支
+## 核心架构与体量（单周目 4+ 小时，含终局无尽试炼）
+
+1. **全 12 位 IP 角色深度机制化**：
+   - **奥托（Otto）**：百夜守灯人——开关琥珀灯珠融化 2 格内寒影冰障（`I`）、点亮引航音灯（`L`）、战斗张开暖光护盾。
+   - **莫斯（Moss）**：苔石生芽小孩——推动陶碑巨石（`B`）压住机关踏板（`P`）、在藤渊（`G`）催生永久薄荷藤桥、拓印 28 块古谱石碑。
+   - **咩与哞（Mie & Mou）**：三石听潮双子（严守冷白瓷与深靛板岩釉零腮红规范）——哞呼吸切换三石潮位（潮尽 3 石 / 半潮 2 石 / 满潮 1 石）改变潮间石径与浮陶木筏；咩鸣角震碎脆晶障（`C`）并唤醒音棱（`K`）。
+   - **莫斯托（Mosto）**：歪王冠小魔王——蝠翼飞渡深海（`~`）与悬渊、窃取并转移音灯火种、高暴击掠影追击。
+   - **七小只音高窑陶伙伴（驻波调谐盘 1–7）**：
+     - `1 Do 陶诺`（归家钟锚压板/瞬移）、`2 Re 豆叩`（正逆拍齿轮桥切换）、`3 Mi 拍咯`（大调晴昼花桥 / 小调雨夜镜桥与实时配乐转调）、`4 Fa 呜嘟`（三步悬空浮力）、`5 Sol 壳咯`（十字贯穿螺旋声束）、`6 La 钵莫`（紫雾记忆残影双踏板协同）、`7 Ti 叮尖`（导音引力远距拉石）。
+2. **七大章节 × 63 个经 BFS 数学证明最优可解的箱庭关卡**：
+   - 42 幕主线航程（含 7 场多乐章机制转场首领战）+ 21 间高难「大师调律秘匣」。
+   - 生成与校验脚本：`ruby -E UTF-8 Tools/symphony/build_symphony.rb` → 输出 `Game/Resources/symphony.json`（内含全部 63 关最短步数 `par` 与参考解序列，并执行 2,800 场蒙特卡洛首领战平衡验证）。
+3. **「光 · 潮 · 和弦」零废招策略共鸣战斗 & 实时毛毡琴/窑陶声学合成**：
+   - 三音和弦谱槽实时识别 8 大真实乐理和弦（归家大三和弦、夜雨小三和弦、流光下属和弦、破晓属音和弦、拾忆六度咏叹、悬月挂留和弦、晨星导音和弦、八度破晓大合奏）。
+   - **石候灯塔港（Tidestone Haven）**：支持 7 音自由演奏合奏室、16 件窑变釉器烧制与佩戴、28 碑古谱图鉴、双结局（百夜安眠 / 八度破晓真结局）以及终局 **无尽回响塔**。
+
+## 构建与验证
+
+```bash
+# 1. 重新求解校验全部 63 关最短步数与 7 场首领平衡
+ruby -E UTF-8 Tools/symphony/build_symphony.rb
+
+# 2. 生成工程并执行全套单元测试（SymphonyTests + RoomTests + RPGTests + DigTests）
+xcodegen generate
+xcodebuild test -project OTTOSSOM.xcodeproj -scheme OTTOSSOM -destination 'platform=iOS Simulator,name=iPhone 16 Pro' CODE_SIGNING_ALLOWED=NO
+```
