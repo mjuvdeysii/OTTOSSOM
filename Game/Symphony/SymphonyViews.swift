@@ -1653,7 +1653,7 @@ struct SymCombatTheaterView: View {
     private var combatActionRow: some View {
         HStack(spacing: 8) {
             Button {
-                let actorId = combat.activeHero?.id ?? "otto"
+                let actorId = combat.currentHero?.id ?? "otto"
                 SymCombatEngine.performHeroBasic(&combat)
                 Sound.shared.touch()
                 SymHaptics.shared.playHeroAction(actorId)
