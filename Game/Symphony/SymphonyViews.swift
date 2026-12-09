@@ -128,171 +128,14 @@ struct SymTitleScreen: View {
 
     var body: some View {
         ZStack {
-            // Key art or procedural deep archipelago night sky
-            GeometryReader { geo in
-                if let ui = Art.uiImage("v_title", ext: "jpg") {
-                    Image(uiImage: ui)
-                        .resizable()
-                        .aspectRatio(contentMode: .fill)
-                        .frame(width: geo.size.width, height: geo.size.height)
-                        .scaleEffect(breathe ? 1.04 : 1.0)
-                        .clipped()
-                        .overlay(
-                            LinearGradient(
-                                colors: [Color(0x060914, 0.72), Color(0x060914, 0.35), Color(0x060914, 0.92)],
-                                startPoint: .top, endPoint: .bottom
-                            )
-                        )
-                } else {
-                    LinearGradient(colors: [Color(0x0B132B), Color(0x1C2541), Color(0x070A14)], startPoint: .top, endPoint: .bottom)
-                }
-            }
-            .ignoresSafeArea()
+            titleBackdrop
 
             VStack(spacing: 14) {
-                HStack {
-                    SymTidestoneBadge(tide: 1)
-                    Spacer()
-                    Button(action: onOpenSettings) {
-                        Image(systemName: "slider.horizontal.3")
-                            .font(.subheadline.weight(.bold))
-                            .foregroundStyle(.white.opacity(0.85))
-                            .frame(width: 38, height: 38)
-                            .background(Color.white.opacity(0.1), in: Circle())
-                    }
-                    .accessibilityLabel("设置")
-                }
-                .padding(.horizontal, 20)
-                .padding(.top, 12)
-
-                // Title Lockup (5-tap unlocks full showcase for App Store Review!)
-                VStack(spacing: 6) {
-                    Text("灯台索魔")
-                        .font(.system(size: 44, weight: .heavy, design: .serif))
-                        .tracking(10)
-                        .foregroundStyle(
-                            LinearGradient(colors: [Color(0xFFF5DC), Color(0xF2C062)], startPoint: .top, endPoint: .bottom)
-                        )
-                        .shadow(color: Color(0xFFB04A, 0.45), radius: 14)
-                    Text("失律群岛 · OTTOSSOM")
-                        .font(.system(size: 13, weight: .bold, design: .rounded))
-                        .tracking(5)
-                        .foregroundStyle(Color(0xCBD5E1))
-                }
-                .padding(.top, 6)
-                .onTapGesture(count: 5) {
-                    store.unlockAllForShowcase()
-                    SymAudio.shared.playSuccess()
-                    Haptic.success()
-                }
-
+                titleTopBar
+                titleLockupHeader
                 Spacer(minLength: 8)
-
-                // All 12 Canonical IP Characters Showcase Strip (Tap any Scale Buddy to hear its note!)
-                TimelineView(.animation(minimumInterval: 1.0 / 24.0)) { tl in
-                    let t = tl.date.timeIntervalSinceReferenceDate
-                    VStack(spacing: 12) {
-                        HStack(spacing: 14) {
-                            ForEach(["otto", "moss", "miemou", "mosto"], id: \.self) { hid in
-                                VStack(spacing: 4) {
-                                    SymHeroAvatar(id: hid, size: 56, selected: true, time: t)
-                                    Text(SymData.hero(hid)?.name ?? "")
-                                        .font(.system(size: 11, weight: .semibold, design: .rounded))
-                                        .foregroundStyle(Color(0xE2E8F0))
-                                }
-                            }
-                        }
-
-                        // 7 Kiln Ceramic Scale Buddies Interactive Choir
-                        HStack(spacing: 4) {
-                            ForEach(1...7, id: \.self) { deg in
-                                Button {
-                                    activeBuddy = deg
-                                    SymAudio.shared.playDegree(deg, isMinor: false)
-                                    SymHaptics.shared.playBuddy(deg)
-                                } label: {
-                                    SymScaleBuddyFigure(
-                                        degree: deg,
-                                        isSinging: activeBuddy == deg,
-                                        isMinor: false,
-                                        focusedDegree: activeBuddy,
-                                        time: t
-                                    )
-                                    .scaleEffect(0.82)
-                                    .frame(width: 44, height: 48)
-                                }
-                                .buttonStyle(.plain)
-                                .accessibilityLabel(SymData.buddy(deg).map { "\($0.degree) \($0.solfege) \($0.name)，轻点试听窑陶音色" } ?? "音符伙伴")
-                            }
-                        }
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 6)
-                        .background(Color(0x0E1528, 0.78), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-                        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Color.white.opacity(0.1), lineWidth: 1))
-                    }
-                }
-
-                // Action Menu Cards
-                VStack(spacing: 10) {
-                    let clearedCount = store.data.clearedStages.count
-                    Button(action: onContinue) {
-                        HStack(spacing: 12) {
-                            Image(systemName: "play.fill")
-                                .font(.headline.bold())
-                                .foregroundStyle(.black)
-                                .frame(width: 38, height: 38)
-                                .background(Color(0xF2C062), in: Circle())
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(clearedCount == 0 ? "启航 · 第一百夜" : "继续群岛调律")
-                                    .font(.system(size: 18, weight: .bold, design: .serif))
-                                    .foregroundStyle(.white)
-                                let curName = SymData.stage(store.data.lastStageId)?.name ?? "海带茶与熄灭的栈桥"
-                                Text("\(curName) · 队伍 Lv\(store.data.partyLevel) · ★ \(store.data.totalStars)/\(store.data.maxPossibleStars)")
-                                    .font(.caption)
-                                    .foregroundStyle(Color(0x94A3B8))
-                                    .lineLimit(1)
-                            }
-                            Spacer()
-                            Image(systemName: "chevron.right").foregroundStyle(Color(0xF2C062))
-                        }
-                        .padding(14)
-                        .background(Color(0x131B33, 0.92), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-                        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Color(0xF2C062, 0.45), lineWidth: 1.4))
-                    }
-                    .buttonStyle(.plain)
-
-                    HStack(spacing: 10) {
-                        titleTileButton(
-                            title: "七章群岛星图",
-                            sub: "63关主线与大师秘匣",
-                            icon: "map.fill",
-                            tint: Color(0x6BB9FF)
-                        ) {
-                            let curCh = SymData.stage(store.data.lastStageId)?.chapter ?? 1
-                            onOpenAtlas(curCh)
-                        }
-
-                        titleTileButton(
-                            title: "石候灯塔港",
-                            sub: "室内乐 · 釉器 · 石碑",
-                            icon: "music.quarternote.3",
-                            tint: Color(0xFF7B88)
-                        ) {
-                            onOpenHaven(0)
-                        }
-                    }
-
-                    titleTileButton(
-                        title: "无尽回响塔 · 大师试炼",
-                        sub: store.data.highestSpireFloor > 0 ? "最高净化至第 \(store.data.highestSpireFloor) 层" : "全角色自由编队 · 挑战失律深渊",
-                        icon: "sparkles",
-                        tint: Color(0xBCA3FF)
-                    ) {
-                        onOpenSpire()
-                    }
-                }
-                .padding(.horizontal, 18)
-                .padding(.bottom, 16)
+                titleCharacterShowcase
+                titleActionMenu
             }
             .frame(maxWidth: SymAdaptiveLayout.titleMaxWidth(sizeClass))
         }
@@ -304,6 +147,184 @@ struct SymTitleScreen: View {
                 }
             }
         }
+    }
+
+    private var titleBackdrop: some View {
+        GeometryReader { geo in
+            if let ui = Art.uiImage("v_title", ext: "jpg") {
+                Image(uiImage: ui)
+                    .resizable()
+                    .aspectRatio(contentMode: .fill)
+                    .frame(width: geo.size.width, height: geo.size.height)
+                    .scaleEffect(breathe ? 1.04 : 1.0)
+                    .clipped()
+                    .overlay(
+                        LinearGradient(
+                            colors: [Color(0x060914, 0.72), Color(0x060914, 0.35), Color(0x060914, 0.92)],
+                            startPoint: .top, endPoint: .bottom
+                        )
+                    )
+            } else {
+                LinearGradient(colors: [Color(0x0B132B), Color(0x1C2541), Color(0x070A14)], startPoint: .top, endPoint: .bottom)
+            }
+        }
+        .ignoresSafeArea()
+    }
+
+    private var titleTopBar: some View {
+        HStack {
+            SymTidestoneBadge(tide: 1)
+            Spacer()
+            Button(action: onOpenSettings) {
+                Image(systemName: "slider.horizontal.3")
+                    .font(.subheadline.weight(.bold))
+                    .foregroundStyle(.white.opacity(0.85))
+                    .frame(width: 38, height: 38)
+                    .background(Color.white.opacity(0.1), in: Circle())
+            }
+            .accessibilityLabel("设置")
+        }
+        .padding(.horizontal, 20)
+        .padding(.top, 12)
+    }
+
+    private var titleLockupHeader: some View {
+        VStack(spacing: 6) {
+            Text("灯台索魔")
+                .font(.system(size: 44, weight: .heavy, design: .serif))
+                .tracking(10)
+                .foregroundStyle(
+                    LinearGradient(colors: [Color(0xFFF5DC), Color(0xF2C062)], startPoint: .top, endPoint: .bottom)
+                )
+                .shadow(color: Color(0xFFB04A, 0.45), radius: 14)
+            Text("失律群岛 · OTTOSSOM")
+                .font(.system(size: 13, weight: .bold, design: .rounded))
+                .tracking(5)
+                .foregroundStyle(Color(0xCBD5E1))
+        }
+        .padding(.top, 6)
+        .onTapGesture(count: 5) {
+            store.unlockAllForShowcase()
+            SymAudio.shared.playSuccess()
+            Haptic.success()
+        }
+    }
+
+    private var titleCharacterShowcase: some View {
+        TimelineView(.animation(minimumInterval: 1.0 / 24.0)) { tl in
+            let t = tl.date.timeIntervalSinceReferenceDate
+            VStack(spacing: 12) {
+                HStack(spacing: 14) {
+                    ForEach(["otto", "moss", "miemou", "mosto"], id: \.self) { hid in
+                        VStack(spacing: 4) {
+                            SymHeroAvatar(id: hid, size: 56, selected: true, time: t)
+                            Text(SymData.hero(hid)?.name ?? "")
+                                .font(.system(size: 11, weight: .semibold, design: .rounded))
+                                .foregroundStyle(Color(0xE2E8F0))
+                        }
+                    }
+                }
+                titleScaleBuddyChoir(time: t)
+            }
+        }
+    }
+
+    private func titleScaleBuddyChoir(time t: Double) -> some View {
+        HStack(spacing: 4) {
+            ForEach(1...7, id: \.self) { deg in
+                let labelText = SymData.buddy(deg).map { "\($0.degree) \($0.solfege) \($0.name)，轻点试听窑陶音色" } ?? "音符伙伴"
+                Button {
+                    activeBuddy = deg
+                    SymAudio.shared.playDegree(deg, isMinor: false)
+                    SymHaptics.shared.playBuddy(deg)
+                } label: {
+                    SymScaleBuddyFigure(
+                        degree: deg,
+                        isSinging: activeBuddy == deg,
+                        isMinor: false,
+                        focusedDegree: activeBuddy,
+                        time: t
+                    )
+                    .scaleEffect(0.82)
+                    .frame(width: 44, height: 48)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(labelText)
+            }
+        }
+        .padding(.horizontal, 10)
+        .padding(.vertical, 6)
+        .background(Color(0x0E1528, 0.78), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Color.white.opacity(0.1), lineWidth: 1))
+    }
+
+    private var titleActionMenu: some View {
+        let clearedCount = store.data.clearedStages.count
+        let primaryTitle = clearedCount == 0 ? "启航 · 第一百夜" : "继续群岛调律"
+        let curName = SymData.stage(store.data.lastStageId)?.name ?? "海带茶与熄灭的栈桥"
+        let subLine = "\(curName) · 队伍 Lv\(store.data.partyLevel) · ★ \(store.data.totalStars)/\(store.data.maxPossibleStars)"
+        let spireSub = store.data.highestSpireFloor > 0
+            ? "最高净化至第 \(store.data.highestSpireFloor) 层"
+            : "全角色自由编队 · 挑战失律深渊"
+
+        return VStack(spacing: 10) {
+            Button(action: onContinue) {
+                HStack(spacing: 12) {
+                    Image(systemName: "play.fill")
+                        .font(.headline.bold())
+                        .foregroundStyle(.black)
+                        .frame(width: 38, height: 38)
+                        .background(Color(0xF2C062), in: Circle())
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(primaryTitle)
+                            .font(.system(size: 18, weight: .bold, design: .serif))
+                            .foregroundStyle(.white)
+                        Text(subLine)
+                            .font(.caption)
+                            .foregroundStyle(Color(0x94A3B8))
+                            .lineLimit(1)
+                    }
+                    Spacer()
+                    Image(systemName: "chevron.right").foregroundStyle(Color(0xF2C062))
+                }
+                .padding(14)
+                .background(Color(0x131B33, 0.92), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Color(0xF2C062, 0.45), lineWidth: 1.4))
+            }
+            .buttonStyle(.plain)
+
+            HStack(spacing: 10) {
+                titleTileButton(
+                    title: "七章群岛星图",
+                    sub: "63关主线与大师秘匣",
+                    icon: "map.fill",
+                    tint: Color(0x6BB9FF)
+                ) {
+                    let curCh = SymData.stage(store.data.lastStageId)?.chapter ?? 1
+                    onOpenAtlas(curCh)
+                }
+
+                titleTileButton(
+                    title: "石候灯塔港",
+                    sub: "室内乐 · 釉器 · 石碑",
+                    icon: "music.quarternote.3",
+                    tint: Color(0xFF7B88)
+                ) {
+                    onOpenHaven(0)
+                }
+            }
+
+            titleTileButton(
+                title: "无尽回响塔 · 大师试炼",
+                sub: spireSub,
+                icon: "sparkles",
+                tint: Color(0xBCA3FF)
+            ) {
+                onOpenSpire()
+            }
+        }
+        .padding(.horizontal, 18)
+        .padding(.bottom, 16)
     }
 
     private func titleTileButton(title: String, sub: String, icon: String, tint: Color, action: @escaping () -> Void) -> some View {
@@ -350,130 +371,34 @@ struct SymAtlasScreen: View {
         let chapter = SymData.chapter(selectedChapter) ?? SymData.shared.chapters.first
         let stages = SymData.stages(in: selectedChapter)
         let unlocked = store.data.isChapterUnlocked(selectedChapter)
+        let mainStages = stages.filter { $0.kind != "vault" }
+        let vaultStages = stages.filter { $0.kind == "vault" }
 
-        VStack(spacing: 0) {
-            // Top bar
-            HStack {
-                Button(action: onBack) {
-                    Label("标题", systemImage: "chevron.left")
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(.white)
-                        .padding(.horizontal, 12).padding(.vertical, 8)
-                        .background(Color.white.opacity(0.1), in: Capsule())
-                }
-                Spacer()
-                HStack(spacing: 12) {
-                    Label("\(store.data.shards)", systemImage: "hexagon.fill")
-                        .font(.caption.bold().monospacedDigit())
-                        .foregroundStyle(Color(0x45E6BB))
-                    Label("\(store.data.totalStars)/\(store.data.maxPossibleStars)", systemImage: "star.fill")
-                        .font(.caption.bold().monospacedDigit())
-                        .foregroundStyle(Color(0xF2C062))
-                }
-                Button { onOpenHaven(1) } label: {
-                    Text("釉器坊")
-                        .font(.caption.bold())
-                        .foregroundStyle(.black)
-                        .padding(.horizontal, 10).padding(.vertical, 6)
-                        .background(Color(0xF2C062), in: Capsule())
-                }
-            }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 10)
-
-            // 7 Chapter Island Pills
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 8) {
-                    ForEach(SymData.shared.chapters) { ch in
-                        let open = store.data.isChapterUnlocked(ch.id)
-                        let active = ch.id == selectedChapter
-                        Button {
-                            selectedChapter = ch.id
-                            Haptic.light()
-                        } label: {
-                            HStack(spacing: 6) {
-                                Image(systemName: open ? "sparkle" : "lock.fill")
-                                    .font(.caption2)
-                                Text("第\(ch.id)章 · \(ch.title)")
-                                    .font(.system(size: 13, weight: .bold, design: .rounded))
-                            }
-                            .foregroundStyle(active ? .black : (open ? .white : Color(0x64748B)))
-                            .padding(.horizontal, 14)
-                            .padding(.vertical, 8)
-                            .background(
-                                active ? Color(0xF2C062) : Color(0x131B33),
-                                in: Capsule()
-                            )
-                            .overlay(Capsule().strokeBorder(Color.white.opacity(active ? 0 : 0.12), lineWidth: 1))
-                        }
-                        .buttonStyle(.plain)
-                    }
-                }
-                .padding(.horizontal, 16)
-                .padding(.bottom, 10)
-            }
+        return VStack(spacing: 0) {
+            atlasTopBar
+            atlasChapterPills
 
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
                     if let ch = chapter {
-                        // Chapter Hero Banner
-                        VStack(alignment: .leading, spacing: 8) {
-                            HStack {
-                                Text("CHAPTER 0\(ch.id) · \(ch.enTitle.uppercased())")
-                                    .font(.system(size: 11, weight: .bold, design: .rounded))
-                                    .tracking(2)
-                                    .foregroundStyle(Color(0xF2C062))
-                                Spacer()
-                                Text("预计时长 \(ch.estMinutes) 分钟")
-                                    .font(.caption2)
-                                    .foregroundStyle(Color(0x94A3B8))
-                            }
-                            Text(ch.title)
-                                .font(.system(size: 26, weight: .bold, design: .serif))
-                                .foregroundStyle(.white)
-                            Text(ch.subtitle)
-                                .font(.footnote)
-                                .foregroundStyle(Color(0xCBD5E1))
-
-                            HStack(spacing: 8) {
-                                ForEach(ch.unlockedHeroes, id: \.self) { hid in
-                                    SymHeroAvatar(id: hid, size: 34, selected: true)
-                                }
-                                Divider().frame(height: 22).overlay(Color.white.opacity(0.2))
-                                ForEach(ch.unlockedBuddies, id: \.self) { deg in
-                                    if let b = SymData.buddy(deg) {
-                                        Text("\(b.degree)\(b.solfege)")
-                                            .font(.system(size: 11, weight: .heavy, design: .rounded))
-                                            .foregroundStyle(.white)
-                                            .padding(.horizontal, 7).padding(.vertical, 4)
-                                            .background(b.bodyColor, in: Capsule())
-                                    }
-                                }
-                            }
-                            .padding(.top, 4)
-                        }
-                        .padding(16)
-                        .background(Color(0x121A30), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-                        .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(Color.white.opacity(0.1), lineWidth: 1))
+                        atlasChapterBanner(ch)
                     }
 
-                    // Main Story Stages (1..6)
                     Text("主线航程（6幕）")
                         .font(.system(size: 14, weight: .bold, design: .rounded))
                         .foregroundStyle(Color(0xF2C062))
                         .padding(.top, 4)
 
-                    ForEach(stages.filter { $0.kind != "vault" }) { stg in
+                    ForEach(mainStages) { stg in
                         stageRow(stg, chapterUnlocked: unlocked)
                     }
 
-                    // Master Resonance Vaults (7..9)
                     Text("大师调律秘匣（3间 · 推进至第3幕解锁）")
                         .font(.system(size: 14, weight: .bold, design: .rounded))
                         .foregroundStyle(Color(0xBCA3FF))
                         .padding(.top, 8)
 
-                    ForEach(stages.filter { $0.kind == "vault" }) { stg in
+                    ForEach(vaultStages) { stg in
                         stageRow(stg, chapterUnlocked: unlocked)
                     }
                 }
@@ -487,12 +412,131 @@ struct SymAtlasScreen: View {
         }
     }
 
+    private var atlasTopBar: some View {
+        HStack {
+            Button(action: onBack) {
+                Label("标题", systemImage: "chevron.left")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 8)
+                    .background(Color.white.opacity(0.1), in: Capsule())
+            }
+            Spacer()
+            HStack(spacing: 12) {
+                Label("\(store.data.shards)", systemImage: "hexagon.fill")
+                    .font(.caption.bold().monospacedDigit())
+                    .foregroundStyle(Color(0x45E6BB))
+                Label("\(store.data.totalStars)/\(store.data.maxPossibleStars)", systemImage: "star.fill")
+                    .font(.caption.bold().monospacedDigit())
+                    .foregroundStyle(Color(0xF2C062))
+            }
+            Button { onOpenHaven(1) } label: {
+                Text("釉器坊")
+                    .font(.caption.bold())
+                    .foregroundStyle(.black)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 6)
+                    .background(Color(0xF2C062), in: Capsule())
+            }
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 10)
+    }
+
+    private var atlasChapterPills: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                ForEach(SymData.shared.chapters) { ch in
+                    atlasChapterPillButton(ch)
+                }
+            }
+            .padding(.horizontal, 16)
+            .padding(.bottom, 10)
+        }
+    }
+
+    private func atlasChapterPillButton(_ ch: SymChapterSpec) -> some View {
+        let open = store.data.isChapterUnlocked(ch.id)
+        let active = (ch.id == selectedChapter)
+        let fgCol: Color = active ? .black : (open ? .white : Color(0x64748B))
+        let bgCol: Color = active ? Color(0xF2C062) : Color(0x131B33)
+        let borderAlpha: Double = active ? 0 : 0.12
+
+        return Button {
+            selectedChapter = ch.id
+            Haptic.light()
+        } label: {
+            HStack(spacing: 6) {
+                Image(systemName: open ? "sparkle" : "lock.fill")
+                    .font(.caption2)
+                Text("第\(ch.id)章 · \(ch.title)")
+                    .font(.system(size: 13, weight: .bold, design: .rounded))
+            }
+            .foregroundStyle(fgCol)
+            .padding(.horizontal, 14)
+            .padding(.vertical, 8)
+            .background(bgCol, in: Capsule())
+            .overlay(Capsule().strokeBorder(Color.white.opacity(borderAlpha), lineWidth: 1))
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func atlasChapterBanner(_ ch: SymChapterSpec) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                Text("CHAPTER 0\(ch.id) · \(ch.enTitle.uppercased())")
+                    .font(.system(size: 11, weight: .bold, design: .rounded))
+                    .tracking(2)
+                    .foregroundStyle(Color(0xF2C062))
+                Spacer()
+                Text("预计时长 \(ch.estMinutes) 分钟")
+                    .font(.caption2)
+                    .foregroundStyle(Color(0x94A3B8))
+            }
+            Text(ch.title)
+                .font(.system(size: 26, weight: .bold, design: .serif))
+                .foregroundStyle(.white)
+            Text(ch.subtitle)
+                .font(.footnote)
+                .foregroundStyle(Color(0xCBD5E1))
+
+            HStack(spacing: 8) {
+                ForEach(ch.unlockedHeroes, id: \.self) { hid in
+                    SymHeroAvatar(id: hid, size: 34, selected: true)
+                }
+                Divider().frame(height: 22).overlay(Color.white.opacity(0.2))
+                ForEach(ch.unlockedBuddies, id: \.self) { deg in
+                    if let b = SymData.buddy(deg) {
+                        Text("\(b.degree)\(b.solfege)")
+                            .font(.system(size: 11, weight: .heavy, design: .rounded))
+                            .foregroundStyle(.white)
+                            .padding(.horizontal, 7)
+                            .padding(.vertical, 4)
+                            .background(b.bodyColor, in: Capsule())
+                    }
+                }
+            }
+            .padding(.top, 4)
+        }
+        .padding(16)
+        .background(Color(0x121A30), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(Color.white.opacity(0.1), lineWidth: 1))
+    }
+
     private func stageRow(_ stg: SymStageSpec, chapterUnlocked: Bool) -> some View {
         let open = chapterUnlocked && store.data.isStageUnlocked(stg)
         let cleared = store.data.clearedStages.contains(stg.id)
         let stars = store.data.stars(for: stg)
         let isBoss = stg.kind == "boss"
         let isVault = stg.kind == "vault"
+
+        let circleCol: Color = isBoss ? Color(0xC85042, 0.28) : (isVault ? Color(0x7A5EC2, 0.28) : Color(0x1E293B))
+        let iconName: String = !open ? "lock.fill" : (isBoss ? "crown.fill" : (isVault ? "cube.transparent.fill" : (cleared ? "checkmark.seal.fill" : "play.fill")))
+        let iconCol: Color = !open ? Color(0x64748B) : (isBoss ? Color(0xFF7B88) : (isVault ? Color(0xBCA3FF) : Color(0xF2C062)))
+        let titleCol: Color = open ? .white : Color(0x64748B)
+        let bgCol: Color = Color(0x11182C, open ? 0.95 : 0.55)
+        let borderCol: Color = (isBoss && open) ? Color(0xFF7B88, 0.45) : Color.white.opacity(open ? 0.12 : 0.05)
 
         return Button {
             if open {
@@ -505,23 +549,24 @@ struct SymAtlasScreen: View {
             HStack(spacing: 12) {
                 ZStack {
                     Circle()
-                        .fill(isBoss ? Color(0xC85042, 0.28) : isVault ? Color(0x7A5EC2, 0.28) : Color(0x1E293B))
+                        .fill(circleCol)
                         .frame(width: 44, height: 44)
-                    Image(systemName: !open ? "lock.fill" : isBoss ? "crown.fill" : isVault ? "cube.transparent.fill" : (cleared ? "checkmark.seal.fill" : "play.fill"))
+                    Image(systemName: iconName)
                         .font(.subheadline.bold())
-                        .foregroundStyle(!open ? Color(0x64748B) : isBoss ? Color(0xFF7B88) : isVault ? Color(0xBCA3FF) : Color(0xF2C062))
+                        .foregroundStyle(iconCol)
                 }
 
                 VStack(alignment: .leading, spacing: 3) {
                     HStack(spacing: 6) {
                         Text(stg.name)
                             .font(.system(size: 16, weight: .bold, design: .rounded))
-                            .foregroundStyle(open ? .white : Color(0x64748B))
+                            .foregroundStyle(titleCol)
                         if isBoss {
                             Text("首领乐章")
                                 .font(.system(size: 10, weight: .heavy))
                                 .foregroundStyle(.white)
-                                .padding(.horizontal, 6).padding(.vertical, 2)
+                                .padding(.horizontal, 6)
+                                .padding(.vertical, 2)
                                 .background(Color(0xC85042), in: Capsule())
                         }
                     }
@@ -546,17 +591,18 @@ struct SymAtlasScreen: View {
 
                 HStack(spacing: 2) {
                     ForEach(1...3, id: \.self) { idx in
-                        Image(systemName: idx <= stars ? "star.fill" : "star")
+                        let earned = (idx <= stars)
+                        Image(systemName: earned ? "star.fill" : "star")
                             .font(.caption)
-                            .foregroundStyle(idx <= stars ? Color(0xF2C062) : Color.white.opacity(0.18))
+                            .foregroundStyle(earned ? Color(0xF2C062) : Color.white.opacity(0.18))
                     }
                 }
             }
             .padding(13)
-            .background(Color(0x11182C, open ? 0.95 : 0.55), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .background(bgCol, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
             .overlay(
                 RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .strokeBorder(isBoss && open ? Color(0xFF7B88, 0.45) : Color.white.opacity(open ? 0.12 : 0.05), lineWidth: 1)
+                    .strokeBorder(borderCol, lineWidth: 1)
             )
         }
         .buttonStyle(.plain)
@@ -791,129 +837,137 @@ struct SymStagePlayScreen: View {
 
     private var controlDeck: some View {
         VStack(spacing: 10) {
-            // Row 1: Lead Hero Switcher + Signature Field Verb + D-Pad / Undo / Reset
-            HStack(spacing: 8) {
-                ForEach(Array(stageSpec.heroes.enumerated()), id: \.offset) { idx, hid in
-                    let active = (board.heroIdx == idx)
-                    Button {
-                        applyVerb("H\(idx)")
-                    } label: {
-                        SymHeroAvatar(id: hid, size: 46, selected: active)
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(SymData.hero(hid)?.name ?? hid)
-                }
-
-                Spacer(minLength: 4)
-
-                // Hero Signature Field Action
-                Button {
-                    applyVerb("ACT")
-                } label: {
-                    HStack(spacing: 5) {
-                        Image(systemName: activeHeroActionIcon)
-                        Text(activeHeroActionTitle)
-                            .font(.system(size: 13, weight: .bold, design: .rounded))
-                    }
-                    .foregroundStyle(.black)
-                    .minimumScaleFactor(0.78)
-                    .lineLimit(1)
-                    .padding(.horizontal, 14)
-                    .frame(height: 44)
-                    .background(Color(0xF2C062), in: Capsule())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("领队技能：\(activeHeroActionTitle)")
-                .accessibilityHint("发动当前领队的专属场地动作")
-
-                Button(action: undoStep) {
-                    Image(systemName: "arrow.uturn.backward")
-                        .font(.subheadline.bold())
-                        .foregroundStyle(.white)
-                        .frame(width: 40, height: 40)
-                        .background(Color(0x16203A), in: Circle())
-                }
-                .disabled(history.isEmpty)
-                .opacity(history.isEmpty ? 0.4 : 1)
-                .accessibilityLabel("撤回")
-
-                Button(action: resetStage) {
-                    Image(systemName: "arrow.counterclockwise")
-                        .font(.subheadline.bold())
-                        .foregroundStyle(.white)
-                        .frame(width: 40, height: 40)
-                        .background(Color(0x16203A), in: Circle())
-                }
-                .disabled(history.isEmpty)
-                .opacity(history.isEmpty ? 0.4 : 1)
-                .accessibilityLabel("重置")
-            }
-
-            // Row 2: 7-Note Kiln Ceramic Standing-Wave Tuning Dial (窑陶驻波调谐盘) + Compact Step Arrows
-            HStack(spacing: 8) {
-                if !stageSpec.buddies.isEmpty {
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(spacing: 6) {
-                            ForEach(stageSpec.buddies, id: \.self) { deg in
-                                if let b = SymData.buddy(deg) {
-                                    Button {
-                                        singingBuddy = deg
-                                        SymAudio.shared.playDegree(deg, isMinor: board.minor)
-                                        if deg == 5 {
-                                            let origin = SymPt(board.x, board.y)
-                                            beamFlash = SymBeamFlash(
-                                                origin: origin,
-                                                polylines: parsed.traceCorlloBeams(from: origin, state: board),
-                                                at: Date()
-                                            )
-                                        }
-                                        applyVerb("B\(deg)")
-                                    } label: {
-                                        HStack(spacing: 4) {
-                                            SymScaleBuddyFigure(degree: deg, isSinging: singingBuddy == deg, isMinor: board.minor)
-                                                .scaleEffect(0.58)
-                                                .frame(width: 30, height: 34)
-                                            VStack(alignment: .leading, spacing: 1) {
-                                                Text("\(b.degree) \(b.solfege)")
-                                                    .font(.system(size: 11, weight: .heavy, design: .rounded))
-                                                    .foregroundStyle(.white)
-                                                Text(b.fieldSkill)
-                                                    .font(.system(size: 9, weight: .medium))
-                                                    .foregroundStyle(Color.white.opacity(0.82))
-                                            }
-                                        }
-                                        .padding(.horizontal, 9)
-                                        .padding(.vertical, 5)
-                                        .background(b.bodyColor.opacity(0.88), in: Capsule())
-                                        .overlay(Capsule().strokeBorder(b.glowColor.opacity(0.6), lineWidth: 1))
-                                    }
-                                    .buttonStyle(.plain)
-                                    .accessibilityLabel(SymAccessibility.buddyButtonSummary(b, isSealed: false, isWeak: false, inCombat: false))
-                                }
-                            }
-                        }
-                    }
-                } else {
-                    Text("轻点地图任意石阶即可自动寻路前进")
-                        .font(.caption)
-                        .foregroundStyle(Color(0x94A3B8))
-                    Spacer()
-                }
-
-                // Crisp 4-way micro step pad for precision single-tile moves
-                HStack(spacing: 4) {
-                    stepArrow("L", icon: "chevron.left")
-                    VStack(spacing: 4) {
-                        stepArrow("U", icon: "chevron.up")
-                        stepArrow("D", icon: "chevron.down")
-                    }
-                    stepArrow("R", icon: "chevron.right")
-                }
-            }
+            controlHeroActionRow
+            controlTuningAndDPadRow
         }
         .padding(12)
         .background(Color(0x0E1528, 0.95), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(Color.white.opacity(0.1), lineWidth: 1))
+    }
+
+    private var controlHeroActionRow: some View {
+        HStack(spacing: 8) {
+            ForEach(Array(stageSpec.heroes.enumerated()), id: \.offset) { idx, hid in
+                let active = (board.heroIdx == idx)
+                Button {
+                    applyVerb("H\(idx)")
+                } label: {
+                    SymHeroAvatar(id: hid, size: 46, selected: active)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(SymData.hero(hid)?.name ?? hid)
+            }
+
+            Spacer(minLength: 4)
+
+            Button {
+                applyVerb("ACT")
+            } label: {
+                HStack(spacing: 5) {
+                    Image(systemName: activeHeroActionIcon)
+                    Text(activeHeroActionTitle)
+                        .font(.system(size: 13, weight: .bold, design: .rounded))
+                }
+                .foregroundStyle(.black)
+                .minimumScaleFactor(0.78)
+                .lineLimit(1)
+                .padding(.horizontal, 14)
+                .frame(height: 44)
+                .background(Color(0xF2C062), in: Capsule())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("领队技能：\(activeHeroActionTitle)")
+            .accessibilityHint("发动当前领队的专属场地动作")
+
+            Button(action: undoStep) {
+                Image(systemName: "arrow.uturn.backward")
+                    .font(.subheadline.bold())
+                    .foregroundStyle(.white)
+                    .frame(width: 40, height: 40)
+                    .background(Color(0x16203A), in: Circle())
+            }
+            .disabled(history.isEmpty)
+            .opacity(history.isEmpty ? 0.4 : 1)
+            .accessibilityLabel("撤回")
+
+            Button(action: resetStage) {
+                Image(systemName: "arrow.counterclockwise")
+                    .font(.subheadline.bold())
+                    .foregroundStyle(.white)
+                    .frame(width: 40, height: 40)
+                    .background(Color(0x16203A), in: Circle())
+            }
+            .disabled(history.isEmpty)
+            .opacity(history.isEmpty ? 0.4 : 1)
+            .accessibilityLabel("重置")
+        }
+    }
+
+    private var controlTuningAndDPadRow: some View {
+        HStack(spacing: 8) {
+            if !stageSpec.buddies.isEmpty {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 6) {
+                        ForEach(stageSpec.buddies, id: \.self) { deg in
+                            if let b = SymData.buddy(deg) {
+                                fieldBuddyDialButton(b)
+                            }
+                        }
+                    }
+                }
+            } else {
+                Text("轻点地图任意石阶即可自动寻路前进")
+                    .font(.caption)
+                    .foregroundStyle(Color(0x94A3B8))
+                Spacer()
+            }
+
+            HStack(spacing: 4) {
+                stepArrow("L", icon: "chevron.left")
+                VStack(spacing: 4) {
+                    stepArrow("U", icon: "chevron.up")
+                    stepArrow("D", icon: "chevron.down")
+                }
+                stepArrow("R", icon: "chevron.right")
+            }
+        }
+    }
+
+    private func fieldBuddyDialButton(_ b: SymBuddySpec) -> some View {
+        let deg = b.degree
+        return Button {
+            singingBuddy = deg
+            SymAudio.shared.playDegree(deg, isMinor: board.minor)
+            if deg == 5 {
+                let origin = SymPt(board.x, board.y)
+                beamFlash = SymBeamFlash(
+                    origin: origin,
+                    polylines: parsed.traceCorlloBeams(from: origin, state: board),
+                    at: Date()
+                )
+            }
+            applyVerb("B\(deg)")
+        } label: {
+            HStack(spacing: 4) {
+                SymScaleBuddyFigure(degree: deg, isSinging: singingBuddy == deg, isMinor: board.minor)
+                    .scaleEffect(0.58)
+                    .frame(width: 30, height: 34)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text("\(b.degree) \(b.solfege)")
+                        .font(.system(size: 11, weight: .heavy, design: .rounded))
+                        .foregroundStyle(.white)
+                    Text(b.fieldSkill)
+                        .font(.system(size: 9, weight: .medium))
+                        .foregroundStyle(Color.white.opacity(0.82))
+                }
+            }
+            .padding(.horizontal, 9)
+            .padding(.vertical, 5)
+            .background(b.bodyColor.opacity(0.88), in: Capsule())
+            .overlay(Capsule().strokeBorder(b.glowColor.opacity(0.6), lineWidth: 1))
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(SymAccessibility.buddyButtonSummary(b, isSealed: false, isWeak: false, inCombat: false))
     }
 
     private func stepArrow(_ verb: String, icon: String) -> some View {
@@ -1322,239 +1376,16 @@ struct SymCombatTheaterView: View {
 
     var body: some View {
         ZStack {
-            LinearGradient(
-                colors: [
-                    combat.isMinor ? Color(0x160F29) : Color(0x0D182E),
-                    Color(0x070B16)
-                ],
-                startPoint: .top, endPoint: .bottom
-            )
-            .ignoresSafeArea()
+            combatBackdrop
 
             VStack(spacing: 10) {
-                // Header: Round, Tide, Key Mode & Spire Badge
-                HStack {
-                    SymTidestoneBadge(tide: combat.tide)
-                    Text(combat.isMinor ? "小调·穿透场" : "大调·暖光场")
-                        .font(.system(size: 11, weight: .bold, design: .rounded))
-                        .foregroundStyle(combat.isMinor ? Color(0xFF7AA9) : Color(0xFFD77A))
-                        .padding(.horizontal, 9).padding(.vertical, 5)
-                        .background(Color.white.opacity(0.08), in: Capsule())
-                    Spacer()
-                    if let fl = combat.spireFloor {
-                        Text("回响塔 · 第 \(fl) 层")
-                            .font(.caption.bold())
-                            .foregroundStyle(Color(0xBCA3FF))
-                    } else {
-                        Text("第 \(combat.round) 小节")
-                            .font(.caption.bold().monospacedDigit())
-                            .foregroundStyle(Color(0x94A3B8))
-                    }
-                }
-
-                // Enemy / Boss Stage Cards
-                HStack(spacing: 12) {
-                    ForEach(Array(combat.foes.enumerated()), id: \.element.uid) { idx, foe in
-                        foeCard(foe, selected: combat.targetFoeIdx == idx) {
-                            if foe.alive { combat.targetFoeIdx = idx }
-                        }
-                    }
-                }
-                .padding(.vertical, 4)
-
-                // Centerpiece: 3-Note Musical Chord Staff (三音和弦共鸣谱槽)
-                VStack(spacing: 6) {
-                    if let bossNote = combat.bossMechanicBanner {
-                        Text(bossNote)
-                            .font(.system(size: 12, weight: .bold, design: .rounded))
-                            .foregroundStyle(Color(0xFFFDE68A))
-                            .multilineTextAlignment(.center)
-                            .padding(.horizontal, 12).padding(.vertical, 5)
-                            .background(Color(0x8F1D28, 0.72), in: Capsule())
-                            .overlay(Capsule().strokeBorder(Color(0xFF7B88, 0.65), lineWidth: 1))
-                            .transition(.opacity)
-                    }
-                    if let banner = combat.lastChordBanner {
-                        Text(banner)
-                            .font(.system(size: 16, weight: .heavy, design: .serif))
-                            .foregroundStyle(Color(0xFFD77A))
-                            .transition(.scale.combined(with: .opacity))
-                    }
-                    HStack(spacing: 14) {
-                        Text("和弦谱")
-                            .font(.caption2.bold())
-                            .foregroundStyle(Color(0x94A3B8))
-                        ForEach(0..<3, id: \.self) { slot in
-                            let deg = slot < combat.chordStaff.count ? combat.chordStaff[slot] : nil
-                            let b = deg.flatMap { SymData.buddy($0) }
-                            ZStack {
-                                Circle()
-                                    .fill(b?.bodyColor ?? Color(0x162038))
-                                    .frame(width: 40, height: 40)
-                                Circle()
-                                    .strokeBorder(b?.glowColor ?? Color.white.opacity(0.18), lineWidth: 1.6)
-                                    .frame(width: 40, height: 40)
-                                if let b {
-                                    Text("\(b.degree)\(b.solfege)")
-                                        .font(.system(size: 12, weight: .heavy, design: .rounded))
-                                        .foregroundStyle(.white)
-                                } else {
-                                    Text("♪")
-                                        .font(.caption)
-                                        .foregroundStyle(Color.white.opacity(0.28))
-                                }
-                            }
-                        }
-                        Spacer()
-                        // Shared Lantern Light Pool (0..6)
-                        HStack(spacing: 3) {
-                            Image(systemName: "sparkle").font(.caption2).foregroundStyle(Color(0xFFD77A))
-                            Text("\(combat.light)/\(SymCombatState.maxLight)")
-                                .font(.caption.bold().monospacedDigit())
-                                .foregroundStyle(Color(0xFFD77A))
-                        }
-                        .padding(.horizontal, 10).padding(.vertical, 6)
-                        .background(Color(0xF2C062, 0.15), in: Capsule())
-                    }
-                    .padding(.horizontal, 14).padding(.vertical, 8)
-                    .background(Color(0x11192E), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-                }
-
-                // Live Battle Log
-                VStack(alignment: .leading, spacing: 3) {
-                    ForEach(combat.logLines.suffix(2), id: \.self) { ln in
-                        Text(ln)
-                            .font(.system(size: 12, weight: .medium))
-                            .foregroundStyle(Color(0xE2E8F0))
-                            .lineLimit(2)
-                    }
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(10)
-                .background(Color(0x0D1324), in: RoundedRectangle(cornerRadius: 12))
-
+                combatHeaderBar
+                combatFoesRow
+                chordStaffPanel
+                combatLogBox
                 Spacer(minLength: 2)
-
-                // Party Status Strip
-                HStack(spacing: 8) {
-                    ForEach(Array(combat.party.enumerated()), id: \.element.id) { idx, hero in
-                        let isTurn = (idx == combat.activeHeroIdx && hero.alive)
-                        VStack(spacing: 4) {
-                            SymHeroAvatar(id: hero.id, size: 44, selected: isTurn)
-                            Text(hero.name)
-                                .font(.system(size: 11, weight: .bold))
-                                .foregroundStyle(hero.alive ? .white : Color(0x64748B))
-                            ProgressView(value: Double(hero.hp), total: Double(max(1, hero.maxHP)))
-                                .tint(hero.hp < hero.maxHP / 3 ? Color(0xFF7B88) : Color(0x45E6BB))
-                            HStack(spacing: 3) {
-                                Text("\(hero.hp)")
-                                    .font(.system(size: 10, weight: .bold).monospacedDigit())
-                                    .foregroundStyle(Color(0xCBD5E1))
-                                if hero.shield > 0 {
-                                    Text("+\(hero.shield)")
-                                        .font(.system(size: 10, weight: .bold))
-                                        .foregroundStyle(Color(0xFFD77A))
-                                }
-                            }
-                        }
-                        .padding(8)
-                        .frame(maxWidth: .infinity)
-                        .background(isTurn ? Color(0x1E2B4D) : Color(0x11182C), in: RoundedRectangle(cornerRadius: 14))
-                        .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(isTurn ? Color(0xF2C062) : Color.white.opacity(0.08), lineWidth: isTurn ? 1.8 : 1))
-                    }
-                }
-
-                // Command Palette: Scale Buddy Notes (1..7) + Basic Strike + Tea Pouch + Auto Assist
-                VStack(spacing: 8) {
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(spacing: 6) {
-                            ForEach(combat.unlockedBuddies, id: \.self) { deg in
-                                if let b = SymData.buddy(deg) {
-                                    let isWeak = (combat.currentTarget?.weakDegree == deg)
-                                    let isSealed = (combat.sealedDegree == deg)
-                                    Button {
-                                        SymAudio.shared.playDegree(deg, isMinor: combat.isMinor)
-                                        let preStaff = combat.chordStaff
-                                        SymCombatEngine.performBuddyNote(&combat, degree: deg)
-                                        triggerFoeRecoil()
-                                        if preStaff.count == 2 {
-                                            let trio = preStaff + [deg]
-                                            SymAudio.shared.playChord(trio, isMinor: combat.isMinor)
-                                            SymHaptics.shared.playChordCrescendo(isMinor: combat.isMinor)
-                                            chordWave = SymChordWaveBurst(
-                                                chordName: combat.lastChordBanner ?? "和弦共鸣",
-                                                degrees: trio,
-                                                isMinor: combat.isMinor,
-                                                at: Date()
-                                            )
-                                        } else {
-                                            SymHaptics.shared.playBuddy(deg)
-                                        }
-                                    } label: {
-                                        VStack(spacing: 2) {
-                                            Text("\(b.degree) \(b.solfege) · \(b.name)")
-                                                .font(.system(size: 12, weight: .heavy, design: .rounded))
-                                                .foregroundStyle(isSealed ? Color(0x94A3B8) : .white)
-                                            Text(isSealed ? "音管闭锁" : (isWeak ? "★ 弱点共鸣" : b.combatSkill))
-                                                .font(.system(size: 10, weight: .semibold))
-                                                .foregroundStyle(isSealed ? Color(0xFF7B88) : (isWeak ? Color(0xFFD77A) : Color.white.opacity(0.8)))
-                                        }
-                                        .padding(.horizontal, 12)
-                                        .padding(.vertical, 8)
-                                        .background(b.bodyColor.opacity((combat.light >= 1 && !isSealed) ? 0.92 : 0.28), in: RoundedRectangle(cornerRadius: 13))
-                                        .overlay(RoundedRectangle(cornerRadius: 13).strokeBorder(isSealed ? Color(0xFF7B88, 0.7) : (isWeak ? Color(0xFFD77A) : b.glowColor.opacity(0.5)), lineWidth: isWeak ? 2 : 1))
-                                    }
-                                    .buttonStyle(.plain)
-                                    .disabled(combat.light < 1 || isSealed || combat.outcome != .ongoing)
-                                    .accessibilityLabel(SymAccessibility.buddyButtonSummary(b, isSealed: isSealed, isWeak: isWeak, inCombat: true))
-                                }
-                            }
-                        }
-                    }
-
-                    HStack(spacing: 8) {
-                        Button {
-                            let actorId = combat.activeHero?.id ?? "otto"
-                            SymCombatEngine.performHeroBasic(&combat)
-                            Sound.shared.touch()
-                            SymHaptics.shared.playHeroAction(actorId)
-                        } label: {
-                            Label("普攻聚光 (+1灵光)", systemImage: "sun.min.fill")
-                                .font(.system(size: 13, weight: .bold))
-                                .foregroundStyle(.white)
-                                .frame(maxWidth: .infinity)
-                                .frame(height: 42)
-                                .background(Color(0x1E293B), in: Capsule())
-                        }
-                        .buttonStyle(.plain)
-
-                        Button {
-                            showPouch.toggle()
-                        } label: {
-                            Label("茶点袋", systemImage: "cup.and.saucer.fill")
-                                .font(.system(size: 13, weight: .bold))
-                                .foregroundStyle(Color(0x45E6BB))
-                                .padding(.horizontal, 14)
-                                .frame(height: 42)
-                                .background(Color(0x162238), in: Capsule())
-                        }
-                        .buttonStyle(.plain)
-
-                        Button {
-                            var virtualTea = 0
-                            SymCombatEngine.stepAutoSuggest(&combat, teaAvailable: &virtualTea)
-                            Haptic.light()
-                        } label: {
-                            Label("合奏建议", systemImage: "wand.and.stars")
-                                .font(.system(size: 13, weight: .bold))
-                                .foregroundStyle(.black)
-                                .padding(.horizontal, 14)
-                                .frame(height: 42)
-                                .background(Color(0xF2C062), in: Capsule())
-                        }
-                        .buttonStyle(.plain)
-                    }
-                }
+                combatPartyStrip
+                combatCommandDeck
             }
             .padding(SymAdaptiveLayout.isRegular(sizeClass) ? 22 : 14)
             .frame(maxWidth: SymAdaptiveLayout.combatMaxWidth(sizeClass))
@@ -1575,6 +1406,292 @@ struct SymCombatTheaterView: View {
             if let msg = banner {
                 SymAccessibility.announce("奏响和弦：\(msg)")
             }
+        }
+    }
+
+    private var combatBackdrop: some View {
+        let topCol: Color = combat.isMinor ? Color(0x160F29) : Color(0x0D182E)
+        return LinearGradient(
+            colors: [topCol, Color(0x070B16)],
+            startPoint: .top,
+            endPoint: .bottom
+        )
+        .ignoresSafeArea()
+    }
+
+    private var combatHeaderBar: some View {
+        let modeTitle = combat.isMinor ? "小调·穿透场" : "大调·暖光场"
+        let modeColor: Color = combat.isMinor ? Color(0xFF7AA9) : Color(0xFFD77A)
+        return HStack {
+            SymTidestoneBadge(tide: combat.tide)
+            Text(modeTitle)
+                .font(.system(size: 11, weight: .bold, design: .rounded))
+                .foregroundStyle(modeColor)
+                .padding(.horizontal, 9)
+                .padding(.vertical, 5)
+                .background(Color.white.opacity(0.08), in: Capsule())
+            Spacer()
+            if let fl = combat.spireFloor {
+                Text("回响塔 · 第 \(fl) 层")
+                    .font(.caption.bold())
+                    .foregroundStyle(Color(0xBCA3FF))
+            } else {
+                Text("第 \(combat.round) 小节")
+                    .font(.caption.bold().monospacedDigit())
+                    .foregroundStyle(Color(0x94A3B8))
+            }
+        }
+    }
+
+    private var combatFoesRow: some View {
+        HStack(spacing: 12) {
+            ForEach(Array(combat.foes.enumerated()), id: \.element.uid) { idx, foe in
+                foeCard(foe, selected: combat.targetFoeIdx == idx) {
+                    if foe.alive { combat.targetFoeIdx = idx }
+                }
+            }
+        }
+        .padding(.vertical, 4)
+    }
+
+    private var chordStaffPanel: some View {
+        VStack(spacing: 6) {
+            if let bossNote = combat.bossMechanicBanner {
+                Text(bossNote)
+                    .font(.system(size: 12, weight: .bold, design: .rounded))
+                    .foregroundStyle(Color(0xFDE68A))
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 5)
+                    .background(Color(0x8F1D28, 0.72), in: Capsule())
+                    .overlay(Capsule().strokeBorder(Color(0xFF7B88, 0.65), lineWidth: 1))
+                    .transition(.opacity)
+            }
+            if let banner = combat.lastChordBanner {
+                Text(banner)
+                    .font(.system(size: 16, weight: .heavy, design: .serif))
+                    .foregroundStyle(Color(0xFFD77A))
+                    .transition(.scale.combined(with: .opacity))
+            }
+            HStack(spacing: 14) {
+                Text("和弦谱")
+                    .font(.caption2.bold())
+                    .foregroundStyle(Color(0x94A3B8))
+                ForEach(0..<3, id: \.self) { slot in
+                    chordSlotBubble(slot)
+                }
+                Spacer()
+                combatLightBadge
+            }
+            .padding(.horizontal, 14)
+            .padding(.vertical, 8)
+            .background(Color(0x11192E), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        }
+    }
+
+    private func chordSlotBubble(_ slot: Int) -> some View {
+        let deg: Int? = slot < combat.chordStaff.count ? combat.chordStaff[slot] : nil
+        let buddy: SymBuddySpec? = deg.flatMap { SymData.buddy($0) }
+        let fillCol: Color = buddy?.bodyColor ?? Color(0x162038)
+        let strokeCol: Color = buddy?.glowColor ?? Color.white.opacity(0.18)
+        return ZStack {
+            Circle()
+                .fill(fillCol)
+                .frame(width: 40, height: 40)
+            Circle()
+                .strokeBorder(strokeCol, lineWidth: 1.6)
+                .frame(width: 40, height: 40)
+            if let b = buddy {
+                Text("\(b.degree)\(b.solfege)")
+                    .font(.system(size: 12, weight: .heavy, design: .rounded))
+                    .foregroundStyle(.white)
+            } else {
+                Text("♪")
+                    .font(.caption)
+                    .foregroundStyle(Color.white.opacity(0.28))
+            }
+        }
+    }
+
+    private var combatLightBadge: some View {
+        HStack(spacing: 3) {
+            Image(systemName: "sparkle")
+                .font(.caption2)
+                .foregroundStyle(Color(0xFFD77A))
+            Text("\(combat.light)/\(SymCombatState.maxLight)")
+                .font(.caption.bold().monospacedDigit())
+                .foregroundStyle(Color(0xFFD77A))
+        }
+        .padding(.horizontal, 10)
+        .padding(.vertical, 6)
+        .background(Color(0xF2C062, 0.15), in: Capsule())
+    }
+
+    private var combatLogBox: some View {
+        let recentLogs = Array(combat.logLines.suffix(2))
+        return VStack(alignment: .leading, spacing: 3) {
+            ForEach(recentLogs, id: \.self) { ln in
+                Text(ln)
+                    .font(.system(size: 12, weight: .medium))
+                    .foregroundStyle(Color(0xE2E8F0))
+                    .lineLimit(2)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(10)
+        .background(Color(0x0D1324), in: RoundedRectangle(cornerRadius: 12))
+    }
+
+    private var combatPartyStrip: some View {
+        HStack(spacing: 8) {
+            ForEach(Array(combat.party.enumerated()), id: \.element.id) { idx, hero in
+                partyHeroCard(idx: idx, hero: hero)
+            }
+        }
+    }
+
+    private func partyHeroCard(idx: Int, hero: SymCombatHero) -> some View {
+        let isTurn = (idx == combat.activeHeroIdx && hero.alive)
+        let nameCol: Color = hero.alive ? .white : Color(0x64748B)
+        let barCol: Color = hero.hp < hero.maxHP / 3 ? Color(0xFF7B88) : Color(0x45E6BB)
+        let bgCol: Color = isTurn ? Color(0x1E2B4D) : Color(0x11182C)
+        let borderCol: Color = isTurn ? Color(0xF2C062) : Color.white.opacity(0.08)
+        let borderWidth: CGFloat = isTurn ? 1.8 : 1.0
+
+        return VStack(spacing: 4) {
+            SymHeroAvatar(id: hero.id, size: 44, selected: isTurn)
+            Text(hero.name)
+                .font(.system(size: 11, weight: .bold))
+                .foregroundStyle(nameCol)
+            ProgressView(value: Double(hero.hp), total: Double(max(1, hero.maxHP)))
+                .tint(barCol)
+            HStack(spacing: 3) {
+                Text("\(hero.hp)")
+                    .font(.system(size: 10, weight: .bold).monospacedDigit())
+                    .foregroundStyle(Color(0xCBD5E1))
+                if hero.shield > 0 {
+                    Text("+\(hero.shield)")
+                        .font(.system(size: 10, weight: .bold))
+                        .foregroundStyle(Color(0xFFD77A))
+                }
+            }
+        }
+        .padding(8)
+        .frame(maxWidth: .infinity)
+        .background(bgCol, in: RoundedRectangle(cornerRadius: 14))
+        .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(borderCol, lineWidth: borderWidth))
+    }
+
+    private var combatCommandDeck: some View {
+        VStack(spacing: 8) {
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 6) {
+                    ForEach(combat.unlockedBuddies, id: \.self) { deg in
+                        if let b = SymData.buddy(deg) {
+                            combatBuddyButton(b)
+                        }
+                    }
+                }
+            }
+            combatActionRow
+        }
+    }
+
+    private func combatBuddyButton(_ b: SymBuddySpec) -> some View {
+        let deg = b.degree
+        let isWeak = (combat.currentTarget?.weakDegree == deg)
+        let isSealed = (combat.sealedDegree == deg)
+        let canCast = (combat.light >= 1 && !isSealed && combat.outcome == .ongoing)
+        let titleColor: Color = isSealed ? Color(0x94A3B8) : .white
+        let subText: String = isSealed ? "音管闭锁" : (isWeak ? "★ 弱点共鸣" : b.combatSkill)
+        let subColor: Color = isSealed ? Color(0xFF7B88) : (isWeak ? Color(0xFFD77A) : Color.white.opacity(0.8))
+        let bgOpacity: Double = (combat.light >= 1 && !isSealed) ? 0.92 : 0.28
+        let strokeCol: Color = isSealed ? Color(0xFF7B88, 0.7) : (isWeak ? Color(0xFFD77A) : b.glowColor.opacity(0.5))
+        let strokeW: CGFloat = isWeak ? 2.0 : 1.0
+
+        return Button {
+            fireCombatBuddyNote(deg)
+        } label: {
+            VStack(spacing: 2) {
+                Text("\(b.degree) \(b.solfege) · \(b.name)")
+                    .font(.system(size: 12, weight: .heavy, design: .rounded))
+                    .foregroundStyle(titleColor)
+                Text(subText)
+                    .font(.system(size: 10, weight: .semibold))
+                    .foregroundStyle(subColor)
+            }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 8)
+            .background(b.bodyColor.opacity(bgOpacity), in: RoundedRectangle(cornerRadius: 13))
+            .overlay(RoundedRectangle(cornerRadius: 13).strokeBorder(strokeCol, lineWidth: strokeW))
+        }
+        .buttonStyle(.plain)
+        .disabled(!canCast)
+        .accessibilityLabel(SymAccessibility.buddyButtonSummary(b, isSealed: isSealed, isWeak: isWeak, inCombat: true))
+    }
+
+    private func fireCombatBuddyNote(_ deg: Int) {
+        SymAudio.shared.playDegree(deg, isMinor: combat.isMinor)
+        let preStaff = combat.chordStaff
+        SymCombatEngine.performBuddyNote(&combat, degree: deg)
+        triggerFoeRecoil()
+        if preStaff.count == 2 {
+            let trio = preStaff + [deg]
+            SymAudio.shared.playChord(trio, isMinor: combat.isMinor)
+            SymHaptics.shared.playChordCrescendo(isMinor: combat.isMinor)
+            chordWave = SymChordWaveBurst(
+                chordName: combat.lastChordBanner ?? "和弦共鸣",
+                degrees: trio,
+                isMinor: combat.isMinor,
+                at: Date()
+            )
+        } else {
+            SymHaptics.shared.playBuddy(deg)
+        }
+    }
+
+    private var combatActionRow: some View {
+        HStack(spacing: 8) {
+            Button {
+                let actorId = combat.activeHero?.id ?? "otto"
+                SymCombatEngine.performHeroBasic(&combat)
+                Sound.shared.touch()
+                SymHaptics.shared.playHeroAction(actorId)
+            } label: {
+                Label("普攻聚光 (+1灵光)", systemImage: "sun.min.fill")
+                    .font(.system(size: 13, weight: .bold))
+                    .foregroundStyle(.white)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 42)
+                    .background(Color(0x1E293B), in: Capsule())
+            }
+            .buttonStyle(.plain)
+
+            Button {
+                showPouch.toggle()
+            } label: {
+                Label("茶点袋", systemImage: "cup.and.saucer.fill")
+                    .font(.system(size: 13, weight: .bold))
+                    .foregroundStyle(Color(0x45E6BB))
+                    .padding(.horizontal, 14)
+                    .frame(height: 42)
+                    .background(Color(0x162238), in: Capsule())
+            }
+            .buttonStyle(.plain)
+
+            Button {
+                var virtualTea = 0
+                SymCombatEngine.stepAutoSuggest(&combat, teaAvailable: &virtualTea)
+                Haptic.light()
+            } label: {
+                Label("合奏建议", systemImage: "wand.and.stars")
+                    .font(.system(size: 13, weight: .bold))
+                    .foregroundStyle(.black)
+                    .padding(.horizontal, 14)
+                    .frame(height: 42)
+                    .background(Color(0xF2C062), in: Capsule())
+            }
+            .buttonStyle(.plain)
         }
     }
 
